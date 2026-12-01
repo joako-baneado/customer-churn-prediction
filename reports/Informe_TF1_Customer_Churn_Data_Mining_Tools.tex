@@ -1,0 +1,995 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[margin=2.3cm,top=2.5cm,bottom=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures_tf1/}{reports/figures_tf1/}}
+
+% Colores institucionales y técnicos
+\definecolor{upcRed}{HTML}{D5002B}
+\definecolor{navyDark}{HTML}{0F294A}
+\definecolor{tealAccent}{HTML}{0D9488}
+\definecolor{softBg}{HTML}{F5F7FB}
+\definecolor{borderGray}{HTML}{CBD5E1}
+\definecolor{textMuted}{HTML}{475569}
+
+% Columnas con ajuste de texto sin desbordar
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Configuración de listings para comandos de reproducción
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{softBg},
+    frame=single,
+    rulecolor=\color{borderGray},
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    xleftmargin=0.4em,
+    xrightmargin=0.4em
+}
+
+% Encabezado y pie de página (consistente con el TP1)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{textMuted} Data Mining Tools (CC209)}
+\fancyhead[R]{\small\color{textMuted} Informe TF1 -- Predicción de fuga de clientes}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% =============================================================================
+% PORTADA (Formato institucional UPC consistente con el TP1)
+% =============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{0.6cm}
+
+    {\Large UNIVERSIDAD PERUANA DE CIENCIAS APLICADAS\par}
+    \vspace{0.35cm}
+    {\large FACULTAD DE INGENIERÍA\par}
+    \vspace{1.0cm}
+
+    % Emblema vectorial UPC en TikZ
+    \begin{tikzpicture}[scale=1.05]
+        % Arco rojo exterior estilizado
+        \fill[upcRed] (0,0) .. controls (-1.35,0.25) and (-1.55,1.85) .. (-0.35,2.55)
+            .. controls (-1.00,1.70) and (-0.82,0.65) .. (0,0.45)
+            .. controls (0.82,0.65) and (1.00,1.70) .. (0.35,2.55)
+            .. controls (1.55,1.85) and (1.35,0.25) .. (0,0) -- cycle;
+        % Llama interior
+        \fill[upcRed] (-0.08,0.65) .. controls (-0.65,1.10) and (-0.52,1.95) .. (0.12,2.45)
+            .. controls (-0.08,1.90) and (0.42,1.45) .. (0.36,0.95)
+            .. controls (0.30,0.72) and (0.08,0.65) .. (-0.08,0.65) -- cycle;
+    \end{tikzpicture}
+
+    \vspace{1.1cm}
+
+    {\large\bfseries\color{navyDark} PROYECTO INTEGRADOR DE DATA SCIENCE\par}
+    \vspace{0.2cm}
+    {\Large\bfseries\color{navyDark} TRABAJO FINAL (TF1) -- SEMANA 15\par}
+    \vspace{0.35cm}
+    {\normalsize\color{textMuted} Sistema Predictivo de Fuga de Clientes con Segmentación de Valor,\\
+    Optimización de Umbral Operativo, Explicabilidad SHAP y Despliegue en Streamlit\par}
+
+    \vspace{1.0cm}
+
+    \begin{tabular}{L{2.8cm} L{9.4cm}}
+        \textbf{Curso}    & : Data Mining Tools (CC209) \\
+        \textbf{Sección}  & : 17496 \\
+        \textbf{Docente}  & : Carlos Fernando Montoya Cubas \\
+        \textbf{Proyecto} & : Predicción de fuga de clientes (\textit{Telco Customer Churn}) \\
+        \textbf{Hito}     & : Trabajo Final (TF1) -- Semana 15 (evolución desde TP1 -- Semana 7) \\
+    \end{tabular}
+
+    \vspace{1.1cm}
+
+    {\bfseries Integrantes\par}
+    \vspace{0.35cm}
+    \begin{tabular}{L{9.2cm}}
+        $\blacksquare$\ \texttt{u202310688} - Basas Requena, Joaquin Alonso \\
+        $\blacksquare$\ \texttt{u20191e443} - Chavez Merino, Cielo Luwidka \\
+        $\blacksquare$\ \texttt{u20231b834} - Gamero Vera, Rodrigo Alonso \\
+        $\blacksquare$\ \texttt{u202218498} - Rojas Cuadros, Fabian Marcelo \\
+    \end{tabular}
+
+    \vfill
+    {\normalsize Ciclo 2026-2\par}
+    \vspace{0.4cm}
+\end{titlepage}
+
+% =============================================================================
+% ÍNDICE
+% =============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% =============================================================================
+% RESUMEN EJECUTIVO
+% =============================================================================
+\section*{RESUMEN}
+\addcontentsline{toc}{section}{RESUMEN}
+
+Este informe presenta la versión final e integrada (TF1 -- Semana 15) del proyecto integrador del curso \textit{Data Mining Tools (CC209)}, cuyo objetivo es predecir la fuga de clientes (\textit{customer churn}) en una empresa de telecomunicaciones y priorizar intervenciones de retención combinando riesgo estimado, segmentación de valor y explicabilidad individual. El trabajo continúa directamente el corte preliminar del Trabajo Parcial (TP1 -- Semana 7), preservando intacto el conjunto de prueba (\textit{Test Holdout}, $n = 1{,}057$, $15\,\%$) para garantizar una evaluación única y libre de fuga de información (\textit{data leakage}).
+
+En el TP1, un modelo \textit{Random Forest} con umbral fijo $\tau = 0.50$ obtuvo un \texttt{PR-AUC} de $0.6698$ y una utilidad simulada de $+\$20{,}500$ en \textit{Test}, pero alcanzó un \texttt{Recall} de $70.46\,\%$, incumpliendo la meta interna de cobertura ($\text{Recall} \ge 0.75$). Además, la selección entre modelos se apoyaba en una única partición de validación con diferencia mínima ($0.0014$), carecía de búsqueda sistemática de hiperparámetros, no explicaba predicciones individuales y solo se ejecutaba mediante scripts de terminal.
+
+Para resolver estas brechas en el TF1, se diseñó un flujo reproducible de extremo a extremo sobre el bloque de desarrollo (\textit{Train + Validation}, $n = 5{,}986$, $85\,\%$) compuesto por: (1) ingeniería de características sin \textit{leakage} (\texttt{TelcoFeatureEngineer}, $+8$ variables de negocio); (2) optimización bayesiana con \textit{Optuna} (25 \textit{trials} por familia), registro trazable en \textit{MLflow} y validación cruzada estratificada de 10 \textit{folds} con prueba pareada de Wilcoxon; (3) un ensamble por \textit{Stacking Heterogéneo} (\textit{Logistic Regression} + \textit{LightGBM} + \textit{XGBoost}), que lideró la validación cruzada con $\text{PR-AUC} = 0.6732 \pm 0.0289$ y $\text{ROC-AUC} = 0.8515$; (4) auditoría de calibración \textit{Out-Of-Fold} (OOF) y optimización operativa del umbral ($\tau^* = 0.20$), resolviendo la paradoja del óptimo bayesiano irrestricto ($\tau = 0.05$); (5) segmentación no supervisada mediante \textit{K-Means} ($k = 3$, $\text{Silhouette} = 0.4394$) con proyección \textit{PCA 2D} ($96.17\,\%$ de varianza explicada) y Matriz de Acción $2 \times 2$; (6) interpretabilidad global y local con \textit{SHAP} y auditoría exhaustiva de errores ($53$ falsos negativos y $234$ falsos positivos); y (7) despliegue funcional en una aplicación web en \textit{Streamlit} respaldada por contratos \textit{Pydantic v2} y pruebas automatizadas en \textit{pytest}.
+
+En la evaluación única sobre \textit{Test Holdout}, la solución TF1 alcanza $\text{PR-AUC} = 0.6719$, $\text{ROC-AUC} = 0.8443$, $\text{Recall} = 81.14\,\%$ ($228/281$ fugas, $+10.68$ puntos porcentuales frente al TP1), un \textit{Value-Weighted Recall} de $84.12\,\%$ y una utilidad económica neta simulada de $+\$41{,}600$ ($2.03\times$ el TP1), manteniendo la mejor posición financiera relativa en los tres escenarios de sensibilidad evaluados. Finalmente, se documentan con transparencia los alcances que no pueden inferirse (causalidad ni utilidad contable real) y las limitaciones estructurales del conjunto transversal.
+
+\vspace{0.4em}
+\textbf{Palabras clave:} fuga de clientes, \textit{Stacking}, validación cruzada, Optuna, MLflow, optimización de umbral, K-Means, PCA, SHAP, análisis de errores, Streamlit.
+
+\newpage
+
+% =============================================================================
+% 1. SÍNTESIS DEL PROBLEMA, DATASET Y EVOLUCIÓN RESPECTO AL TP1
+% =============================================================================
+\section{SÍNTESIS DEL PROBLEMA, DATASET Y EVOLUCIÓN RESPECTO AL TP1}
+
+\subsection{Contexto del problema, unidad de análisis y criterios de utilidad}
+
+En servicios por suscripción, retener a un cliente en riesgo mediante acciones indiscriminadas sobre toda la cartera genera costos innecesarios en usuarios leales, mientras que omitir a quienes planean cancelar implica la pérdida directa de ingresos recurrentes. La unidad de análisis del proyecto es un cliente individual con contrato activo o cancelado (una fila única por \texttt{customerID}) del conjunto público \textit{Telco Customer Churn} de IBM Cognos Analytics (Kaggle, \cite{blastchar}), compuesto por $7{,}043$ observaciones y $21$ columnas originales ($19$ atributos predictivos útiles, el identificador \texttt{customerID} excluido y el objetivo binario \texttt{Churn} con $1{,}869$ fugas, $26.54\,\%$, y $5{,}174$ retenciones, $73.46\,\%$).
+
+La pregunta rectora del proyecto evolucionó desde la identificación básica de riesgo en el TP1 hacia una pregunta accionable integral para el TF1:
+
+\begin{quote}
+\textit{¿Qué clientes presentan mayor probabilidad de fuga, qué variables contractuales, de servicio y facturación explican ese riesgo a nivel global e individual, y cómo combinar probabilidad calibrada y perfil de valor del cliente para maximizar el retorno económico neto de las campañas de retención?}
+\end{quote}
+
+En cuanto a las condiciones de uso que quedaron pendientes de verificación en el TP1, se documenta que el conjunto proviene de los \textit{IBM Sample Data Sets} redistribuidos en Kaggle para fines exclusivamente académicos, educativos y demostrativos, sin datos personales reales identificables. La Tabla~\ref{tab:criterios_exito} resume los criterios internos de éxito definidos por el equipo desde el TP1 y su cumplimiento en la solución final del TF1.
+
+\begin{table}[H]
+\centering
+\caption{Cumplimiento de los criterios de utilidad del equipo en \textit{Test Holdout} ($n = 1{,}057$)}
+\label{tab:criterios_exito}
+\small
+\begin{tabular}{L{4.0cm} C{2.3cm} C{2.8cm} C{3.1cm} C{2.8cm}}
+\toprule
+\textbf{Criterio del equipo} & \textbf{Meta interna} & \textbf{TP1 (RF $\tau=0.50$)} & \textbf{TF1 (Stacking $\tau^*=0.20$)} & \textbf{Estado TF1} \\
+\midrule
+Mejora sobre baselines & $\text{PR-AUC} > 0.60$ & $0.6698$ & $\mathbf{0.6719}$ & Cumplido ($+0.0021$) \\
+Cobertura de riesgo & $\text{Recall} \ge 0.75$ & $0.7046$ (Brecha) & $\mathbf{0.8114}$ ($228/281$) & \textbf{Cumplido} ($+10.68$ pp) \\
+Rescate de ingresos & Maximizar \$ & $0.7411$ & $\mathbf{0.8412}$ & \textbf{Cumplido} ($+10.01$ pp) \\
+Utilidad económica neta & Valor neto $> \$0$ & $+\$20{,}500$ & $\mathbf{+\$41{,}600}$ & \textbf{Cumplido} ($2.03\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evolución metodológica y técnica (TP1 $\rightarrow$ TF1)}
+
+Conforme a la Sección 5.2.1 de la rúbrica oficial, el Trabajo Final no repite los experimentos del TP1, sino que atiende sistemáticamente las limitaciones diagnosticadas en la Semana 7. La Tabla~\ref{tab:evolucion_tp1_tf1} detalla cada cambio entre ambos hitos y la evidencia que lo motivó.
+
+\begin{table}[H]
+\centering
+\caption{Evolución explícita del proyecto entre el Trabajo Parcial (TP1) y el Trabajo Final (TF1)}
+\label{tab:evolucion_tp1_tf1}
+\footnotesize
+\begin{tabular}{L{2.5cm} L{3.6cm} L{4.7cm} L{4.5cm}}
+\toprule
+\textbf{Elemento} & \textbf{TP1 (Semana 7)} & \textbf{TF1 (Semana 15)} & \textbf{Motivo del cambio} \\
+\midrule
+Preparación & \texttt{ColumnTransformer} básico sobre atributos crudos; sin validación de esquema en inferencia. & \texttt{TelcoFeatureEngineer} + \texttt{ColumnTransformer} (\texttt{verbose\_feature\_names\_out=False}) + contratos \textbf{Pydantic v2} y suite \texttt{pytest}. & Garantizar cero \textit{leakage}, exponer nombres legibles para \textit{SHAP} y prevenir entradas incoherentes en despliegue. \\
+\midrule
+Variables & 19 predictores originales (3 numéricos y 16 categóricos, incluyendo \texttt{SeniorCitizen} como categoría). & $+8$ variables de dominio determinísticas por fila (52 dimensiones codificadas finales). & Capturar interacciones detectadas en el EDA (Fibra sin soporte, carga tarifaria relativa, empaquetamiento y tramos de antigüedad). \\
+\midrule
+Modelo(s) & \textit{Logistic Regression} y \textit{Random Forest} con hiperparámetros manuales (\texttt{depth=10}). & \textit{LR}, \textit{RF}, \textit{LightGBM} y \textit{XGBoost} optimizados con \textbf{Optuna} (25 \textit{trials}/familia) + \textbf{Stacking Heterogéneo} (\textit{LR+LGBM+XGB}). & Superar el techo de modelos simples con \textit{Gradient Boosting} tabular y combinar frontera lineal con no lineal. \\
+\midrule
+Validación y experimentación & Split único $70/15/15$; diferencia de $0.0014$ en \texttt{PR-AUC} no concluyente; sin \textit{tracking}. & \texttt{StratifiedKFold} ($k=5$ Optuna / $k=10$ evaluación) sobre \textit{Train+Val} ($5{,}986$ filas), prueba de \textbf{Wilcoxon} y \textbf{MLflow}. & Medir dispersión real ($\mu \pm \sigma$), verificar significancia estadística sin tocar \textit{Test} y asegurar trazabilidad. \\
+\midrule
+Métricas y umbral & Umbral fijo $\tau = 0.50$ (\texttt{Recall Test} = $70.5\,\%$); utilidad económica base fija ($-500/-50/+350$). & Calibración OOF, umbral operativo $\tau^* = 0.20$ y dinámicos por \textit{cluster}; se añaden \textit{VW-Recall}, \textit{Brier}, \textit{Log-Loss} y 3 escenarios económicos. & Cerrar la brecha de \texttt{Recall} evitando campañas masivas ($\tau = 0.05$) y cuantificar robustez ante menor efectividad o mayor costo. \\
+\midrule
+Otras decisiones (técnica, XAI y uso) & Sin técnica de segunda mitad del ciclo; sin explicabilidad local; scripts CLI únicamente. & \textbf{K-Means ($k=3$)} vs. GMM/Ward + \textbf{PCA 2D} ($96.17\,\%$ var.); \textbf{SHAP} global/local + \textit{Error Analysis}; App \textbf{Streamlit} de 3 pestañas. & Cruzar riesgo con perfil de valor (Matriz $2\times 2$), explicar predicciones a negocio, diagnosticar los 53 FN/234 FP y habilitar uso real. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gobernanza de particiones y garantía anti-leakage}
+
+Para preservar la honestidad científica de la evaluación final, se mantuvo exactamente la misma partición estratificada del TP1 (\texttt{random\_state = 42}) implementada en \texttt{src/preprocessing.py}:
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Bloque de desarrollo (\textit{Train + Validation}, $85\,\% = 5{,}986$ filas):} se concatenaron las particiones \textit{Train} ($4{,}930$) y \textit{Validation} ($1{,}056$) del TP1 para ejecutar todas las decisiones del TF1: estudio de ablación, búsqueda bayesiana en Optuna, validación cruzada de 10 \textit{folds}, ajuste de \textit{K-Means} y \textit{PCA}, calibración OOF y búsqueda de umbrales.
+    \item \textbf{Bloque de prueba (\textit{Test Holdout}, $15\,\% = 1{,}057$ filas, $281$ fugas):} permaneció estrictamente bloqueado durante todo el desarrollo del TF1 y fue evaluado una única vez al cierre en \texttt{src/thresholds.py}.
+\end{itemize}
+
+Las 11 observaciones con \texttt{TotalCharges} en blanco (todas con \texttt{tenure = 0}) se asignaron determinísticamente a $0.0$ por regla lógica de negocio previa al particionamiento, sin utilizar estadísticos muestrales globales. Asimismo, los escaladores (\texttt{StandardScaler} en clasificación y \texttt{PowerTransformer} en segmentación) y codificadores (\texttt{OneHotEncoder}) se ajustan exclusivamente dentro de cada \textit{fold} o sobre \textit{Train + Val}.
+
+% =============================================================================
+% 2. PREPARACIÓN AVANZADA Y FEATURE ENGINEERING
+% =============================================================================
+\section{PREPARACIÓN AVANZADA E INGENIERÍA DE CARACTERÍSTICAS}
+
+\subsection{Ingeniería de características sin \textit{leakage} (\texttt{TelcoFeatureEngineer})}
+
+En \texttt{src/features.py} se implementó el transformador compatible con \textit{scikit-learn} \texttt{TelcoFeatureEngineer}. Todas las nuevas variables son \textit{stateless} (se calculan estrictamente fila por fila sin agregaciones sobre la población), lo que garantiza cero fuga de información en validación cruzada e inferencia individual en producción. La Tabla~\ref{tab:engineered_features} describe las 8 variables creadas y su fundamento de negocio.
+
+\begin{table}[H]
+\centering
+\caption{Variables derivadas en \texttt{TelcoFeatureEngineer} (TF1)}
+\label{tab:engineered_features}
+\small
+\begin{tabular}{L{4.2cm} L{4.8cm} L{5.8cm}}
+\toprule
+\textbf{Variable} & \textbf{Definición / Fórmula} & \textbf{Fundamento de negocio} \\
+\midrule
+\texttt{TotalServicesSubscribed} & Conteo de servicios activos entre telefonía, internet y 6 adicionales ($0$ a $8$). & Mayor empaquetamiento eleva la barrera de cambio (\textit{switching cost}). \\
+\texttt{BillingRatio} & $\text{TotalCharges} / (\text{tenure} \cdot \text{MonthlyCharges} + 10^{-5})$, o $1.0$ si $\text{tenure}=0$. & Detecta incrementos o descuentos recientes respecto al promedio histórico. \\
+\texttt{AvgMonthlyCharge} & $\text{TotalCharges} / \max(\text{tenure}, 1)$. & Cargo mensual promedio acumulado del cliente. \\
+\texttt{ChargeDelta} & $\text{MonthlyCharges} - \text{AvgMonthlyCharge}$. & Mide variaciones recientes en la tarifa percibida. \\
+\texttt{HighRisk\_Fiber\_No\_Support} & Indicador binario: fibra óptica sin soporte técnico. & Captura explícitamente la interacción crítica de riesgo detectada en el EDA ($49.4\,\%$ de fuga). \\
+\texttt{AutoPayFlag} & Indicador de débito o tarjeta automática. & Diferencia pagos automáticos frente al cheque electrónico ($45.3\,\%$ de fuga). \\
+\texttt{ContractRiskTier} & Codificación ordinal: Mensual $=2$, 1 año $=1$, 2 años $=0$. & Resume el nivel de compromiso contractual en una escala monótona. \\
+\texttt{TenureBucket} & Tramos discretos: \texttt{0-6m}, \texttt{7-12m}, \texttt{13-24m}, \texttt{25-48m}, \texttt{49m+}. & Captura la alta concentración de fuga temprana ($\le 6$ meses) observada en el EDA. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El preprocesador completo (\texttt{build\_preprocessor\_tf1}) encadena \texttt{TelcoFeatureEngineer} con un \texttt{ColumnTransformer} que aplica imputación por mediana + \texttt{StandardScaler} a las $10$ variables numéricas ($3$ originales + $7$ derivadas) e imputación por moda + \texttt{OneHotEncoder(drop="if\_binary", handle\_unknown="ignore")} a las $17$ categóricas ($16$ originales + \texttt{TenureBucket}), generando exactamente $52$ columnas limpias con nombres explícitos para \textit{SHAP}.
+
+\subsection{Validación empírica mediante estudio de ablación (CV 5-fold)}
+
+Antes de ajustar hiperparámetros complejos, se verificó mediante un estudio de ablación estratificado de 5 \textit{folds} en \textit{Train + Val} si las 8 variables aportaban valor real frente a los 19 atributos originales (Tabla~\ref{tab:ablation}).
+
+\begin{table}[H]
+\centering
+\caption{Estudio de ablación de \texttt{TelcoFeatureEngineer} en CV 5-fold (\textit{Train + Val}, $n = 5{,}986$)}
+\label{tab:ablation}
+\small
+\begin{tabular}{L{4.5cm} C{3.5cm} C{3.0cm} C{3.0cm}}
+\toprule
+\textbf{Modelo base} & \textbf{Feature Engineering TF1} & \textbf{PR-AUC media} & \textbf{Desv. Estándar ($\sigma$)} \\
+\midrule
+\textit{LogisticRegression} & No (19 variables) & $0.6566$ & $0.0239$ \\
+\textit{LogisticRegression} & Sí ($+8$ variables) & $\mathbf{0.6602}$ & $\mathbf{0.0220}$ \\
+\midrule
+\textit{LightGBM} base & No (19 variables) & $0.6462$ & $0.0164$ \\
+\textit{LightGBM} base & Sí ($+8$ variables) & $0.6428$ & $\mathbf{0.0088}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Evidencia e interpretación:} en el modelo lineal (\textit{LogisticRegression}), la incorporación de las interacciones explícitas eleva el \texttt{PR-AUC} medio en $+0.0036$ y reduce su desviación estándar, porque el modelo lineal por sí solo no puede representar interacciones como \texttt{HighRisk\_Fiber\_No\_Support} o tramos no lineales de \texttt{tenure}. En \textit{LightGBM} sin ajustar, aunque la media se mantiene en un rango equivalente ($-0.0034$), la desviación estándar entre \textit{folds} se reduce casi a la mitad (de $0.0164$ a $0.0088$), evidenciando mayor estabilidad estructural frente a variaciones muestrales.
+
+% =============================================================================
+% 3. EXPERIMENTACIÓN SISTEMÁTICA, OPTIMIZACIÓN Y VALIDACIÓN CRUZADA
+% =============================================================================
+\section{EXPERIMENTACIÓN SISTEMÁTICA Y COMPARATIVA DE MODELOS}
+
+\subsection{Optimización bayesiana con Optuna y trazabilidad en MLflow}
+
+En \texttt{src/train\_tf1.py} se ejecutó una búsqueda bayesiana con \textit{Optuna} (muestreador TPE, $25$ \textit{trials} por familia, función objetivo \texttt{PR-AUC} medio en \texttt{StratifiedKFold(k=5)}) sobre cuatro familias de modelos: \textit{Logistic Regression}, \textit{Random Forest}, \textit{LightGBM} y \textit{XGBoost}. Todas las corridas comparativas y de ablación quedaron registradas en un servidor local de \textit{MLflow} (\texttt{mlflow.db}) y exportadas de manera portable a \texttt{reports/mlflow\_experimentos\_tf1.csv}, permitiendo auditar exactamente qué configuración generó cada métrica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.33\textheight,keepaspectratio]{optuna_convergencia_tf1.png}
+\caption{Curvas de convergencia de la optimización bayesiana con Optuna (CV 5-fold sobre \textit{Train + Val})}
+\label{fig:optuna_conv}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/optuna\_trials\_tf1.csv}.}}
+\end{figure}
+
+La Figura~\ref{fig:optuna_conv} muestra que \textit{XGBoost} ($0.6680$ en CV 5-fold) y \textit{LightGBM} ($0.6670$) alcanzan rápidamente una meseta superior a \textit{Logistic Regression} ($0.6615$) y \textit{Random Forest} ($0.6594$) desde los primeros 6--8 \textit{trials}. La Tabla~\ref{tab:best_params} documenta las configuraciones óptimas obtenidas y serializadas en \texttt{models/best\_params\_tf1.json}.
+
+\begin{table}[H]
+\centering
+\caption{Mejores hiperparámetros seleccionados por Optuna (CV 5-fold, \textit{Train + Val})}
+\label{tab:best_params}
+\footnotesize
+\begin{tabular}{L{3.5cm} C{2.3cm} L{9.2cm}}
+\toprule
+\textbf{Familia} & \textbf{PR-AUC (CV5)} & \textbf{Hiperparámetros óptimos (\texttt{best\_params\_tf1.json})} \\
+\midrule
+\textit{XGBoost} & $\mathbf{0.6680}$ & \texttt{n\_estimators=300}, \texttt{learning\_rate=0.0238}, \texttt{max\_depth=2}, \texttt{min\_child\_weight=10}, \texttt{subsample=0.818}, \texttt{colsample\_bytree=0.844}, \texttt{reg\_alpha=0.0255}, \texttt{reg\_lambda=0.0034}, \texttt{scale\_pos\_weight=1.0}. \\
+\textit{LightGBM} & $0.6670$ & \texttt{n\_estimators=450}, \texttt{learning\_rate=0.0127}, \texttt{num\_leaves=24}, \texttt{max\_depth=3}, \texttt{min\_child\_samples=26}, \texttt{subsample=0.786}, \texttt{colsample\_bytree=0.709}, \texttt{reg\_alpha=0.784}, \texttt{reg\_lambda=0.0061}, \texttt{scale\_pos\_weight=2.77}. \\
+\textit{Logistic Regression} & $0.6615$ & \texttt{solver="saga"}, \texttt{C=0.7957}, \texttt{l1\_ratio=0.8875}, \texttt{class\_weight=None}. \\
+\textit{Random Forest} & $0.6594$ & \texttt{n\_estimators=400}, \texttt{max\_depth=11}, \texttt{min\_samples\_leaf=12}, \texttt{max\_features="sqrt"}, \texttt{class\_weight=None}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se observa un patrón consistente en ambos modelos de \textit{Gradient Boosting}: Optuna eligió árboles poco profundos (\texttt{max\_depth=2} en \textit{XGBoost} y \texttt{max\_depth=3} en \textit{LightGBM}) con tasas de aprendizaje bajas ($0.013$--$0.024$), controlando el sobreajuste en un conjunto de $5{,}986$ filas. Asimismo, en \textit{XGBoost}, \textit{Logistic Regression} y \textit{Random Forest}, el optimizador prefirió no distorsionar las probabilidades base con pesos de clase (\texttt{class\_weight=None} / \texttt{scale\_pos\_weight=1.0}), preservando un mejor \textit{Brier Score}.
+
+\subsection{Ensamble \textit{Stacking Heterogéneo} y comparativa en CV 10-Fold}
+
+Con el fin de combinar las fronteras lineales regularizadas de la regresión logística con la capacidad no lineal de los árboles potenciados por gradiente, se construyó un \texttt{StackingClassifier} heterogéneo con los estimadores afinados de \textit{Logistic Regression}, \textit{LightGBM} y \textit{XGBoost} en el primer nivel (\texttt{cv=5}, \texttt{stack\_method="predict\_proba"}) y un meta-estimador \texttt{LogisticRegression(C=1.0)} en el segundo nivel.
+
+Las siete alternativas (cinco modelos supervisados y los dos \textit{baselines} heredados del TP1) se evaluaron de manera justa sobre exactamente los mismos $10$ \textit{folds} estratificados en \textit{Train + Val}. La Tabla~\ref{tab:cv10} y la Figura~\ref{fig:cv10} muestran los resultados completos.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de modelos en \texttt{StratifiedKFold (k=10)} sobre \textit{Train + Val} ($n = 5{,}986$, umbral base $0.50$)}
+\label{tab:cv10}
+\footnotesize
+\begin{tabular}{L{4.8cm} C{2.6cm} C{1.9cm} C{1.9cm} C{1.9cm} C{1.9cm}}
+\toprule
+\textbf{Modelo (CV 10-Fold)} & \textbf{PR-AUC ($\mu \pm \sigma$)} & \textbf{ROC-AUC ($\mu$)} & \textbf{Brier Score ($\mu$)} & \textbf{Recall ($\mu$)} & \textbf{Precision ($\mu$)} \\
+\midrule
+\textbf{Stacking (\textit{LR+LGBM+XGB})} & $\mathbf{0.6732 \pm 0.0289}$ & $\mathbf{0.8515}$ & $0.1333$ & $0.5516$ & $0.6690$ \\
+\textit{XGBoost (Optuna)} & $0.6724 \pm 0.0278$ & $0.8513$ & $\mathbf{0.1330}$ & $0.5094$ & $0.6757$ \\
+\textit{LightGBM (Optuna)} & $0.6716 \pm 0.0287$ & $0.8508$ & $0.1603$ & $0.8073$ & $0.5196$ \\
+\textit{Regresión Logística (Optuna)} & $0.6664 \pm 0.0332$ & $0.8483$ & $0.1342$ & $0.5308$ & $\mathbf{0.6765}$ \\
+\textit{Random Forest (Optuna)} & $0.6633 \pm 0.0311$ & $0.8472$ & $0.1347$ & $0.5050$ & $0.6676$ \\
+\textit{Baseline Heurístico} & $0.3837 \pm 0.0191$ & $0.6454$ & $0.2459$ & $0.4138$ & $0.5520$ \\
+\textit{Baseline Trivial (Dummy)} & $0.2653 \pm 0.0006$ & $0.5000$ & $0.2653$ & $0.0000$ & $0.0000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.33\textheight,keepaspectratio]{cv_comparacion_modelos_tf1.png}
+\caption{Distribución de \texttt{PR-AUC} y \texttt{ROC-AUC} a lo largo de los 10 \textit{folds} estratificados}
+\label{fig:cv10}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/cv\_fold\_scores\_tf1.csv}.}}
+\end{figure}
+
+\subsection{Prueba estadística pareada de Wilcoxon y selección del candidato}
+
+Para responder con rigor la pregunta abierta en el TP1 sobre si las diferencias de \texttt{PR-AUC} entre modelos son reales o ruido muestral, se aplicó la prueba pareada no paramétrica de rangos con signo de \textbf{Wilcoxon} (y prueba $t$ pareada como referencia paramétrica) sobre los $10$ \textit{folds} (Tabla~\ref{tab:wilcoxon}).
+
+\begin{table}[H]
+\centering
+\caption{Prueba pareada de Wilcoxon respecto al candidato líder (\textit{Stacking Heterogéneo}, $\alpha = 0.05$)}
+\label{tab:wilcoxon}
+\small
+\begin{tabular}{L{4.8cm} C{2.3cm} C{2.2cm} C{2.2cm} C{3.0cm}}
+\toprule
+\textbf{Modelo comparado} & \textbf{$\Delta$ PR-AUC media} & \textbf{Wilcoxon $p$} & \textbf{T-Test $p$} & \textbf{Significativo ($\alpha=0.05$)} \\
+\midrule
+\textit{XGBoost (Optuna)} & $+0.00073$ & $0.6953$ & $0.6065$ & No (empate estadístico) \\
+\textit{LightGBM (Optuna)} & $+0.00156$ & $0.3223$ & $0.2733$ & No (empate estadístico) \\
+\textit{Regresión Logística (Optuna)} & $+0.00679$ & $\mathbf{0.0273}$ & $0.0285$ & \textbf{Sí (Stacking superior)} \\
+\textit{Random Forest (Optuna)} & $+0.00984$ & $\mathbf{0.0020}$ & $0.0042$ & \textbf{Sí (Stacking superior)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretación crítica:} la evidencia estadística demuestra que el \textit{Stacking Heterogéneo} supera significativamente a la familia ganadora del TP1 (\textit{Random Forest}, $p = 0.0020$) y a la \textit{Regresión Logística} ($p = 0.0273$). Frente a \textit{XGBoost} ($p = 0.6953$) y \textit{LightGBM} ($p = 0.3223$), la diferencia de \texttt{PR-AUC} no es estadísticamente significativa. Se selecciona el \textit{Stacking Heterogéneo} porque lidera simultáneamente \texttt{PR-AUC} ($0.6732$) y \texttt{ROC-AUC} ($0.8515$) con un \textit{Brier Score} sólido ($0.1333$) y menor error de calibración que \textit{LightGBM} ($0.1603$); no obstante, se deja documentado que, si en un entorno productivo restringido se requiriera menor latencia o un único modelo, \textit{XGBoost} afinado constituye una alternativa estadísticamente equivalente.
+
+% =============================================================================
+% 4. TÉCNICA ADICIONAL: SEGMENTACIÓN POR PERFILES DE VALOR Y PCA 2D
+% =============================================================================
+\section{TÉCNICA ADICIONAL: SEGMENTACIÓN POR PERFILES DE VALOR Y PCA 2D}
+
+\subsection{Justificación de negocio y comparativa de algoritmos}
+
+Predecir únicamente la probabilidad de fuga resulta insuficiente cuando el presupuesto comercial de retención es limitado: perder a un cliente consolidado que factura $\$90/\text{mes}$ no tiene el mismo impacto que perder a un cliente básico de $\$20/\text{mes}$. Como técnica de la segunda mitad del curso (Sección 5.2.3), se incorporó segmentación no supervisada y reducción dimensional \textit{PCA 2D} en \texttt{src/clustering.py}, ajustadas exclusivamente sobre \textit{Train + Val} ($5{,}986$ filas) para preservar intacto el bloque \textit{Test}.
+
+Las variables seleccionadas para caracterizar valor y vinculación contractual son \texttt{tenure}, \texttt{MonthlyCharges}, \texttt{TotalCharges} y \texttt{TotalServicesSubscribed}, transformadas mediante \texttt{PowerTransformer} (Yeo-Johnson estandarizado) para corregir la asimetría positiva de los cargos acumulados. \textbf{Precaución explícita:} dado que el conjunto de datos no incluye costos operativos, márgenes ni historial transaccional, los \textit{clusters} obtenidos representan \textbf{perfiles/proxies de valor y vinculación contractual}, y no un CLV (\textit{Customer Lifetime Value}) o RFM contable real.
+
+Se compararon tres algoritmos (\textit{K-Means}, \textit{Gaussian Mixture Models} y \textit{Clustering Jerárquico Ward}) para $k \in \{2, 3, 4, 5, 6\}$ (Tabla~\ref{tab:clustering_comp} y Figura~\ref{fig:clustering_k}).
+
+\begin{table}[H]
+\centering
+\caption{Comparativa de algoritmos de segmentación sobre \textit{Train + Val} ($k \in \{2..6\}$)}
+\label{tab:clustering_comp}
+\footnotesize
+\begin{tabular}{L{3.5cm} C{0.9cm} C{2.3cm} C{2.0cm} C{2.2cm} C{2.4cm}}
+\toprule
+\textbf{Algoritmo} & \textbf{$k$} & \textbf{Soporta \texttt{.predict()}} & \textbf{Silhouette ($\uparrow$)} & \textbf{Davies-Bouldin ($\downarrow$)} & \textbf{Calinski-Harabasz ($\uparrow$)} \\
+\midrule
+\textit{K-Means} & $2$ & Sí & $0.4488$ & $0.8737$ & $6{,}817.8$ \\
+\textit{GMM} & $2$ & Sí & $0.3781$ & $1.0635$ & $4{,}705.9$ \\
+\textit{Jerárquico (Ward)} & $2$ & No & $0.4259$ & $0.9495$ & $5{,}854.8$ \\
+\midrule
+\textbf{K-Means (Seleccionado)} & $\mathbf{3}$ & \textbf{Sí} & $\mathbf{0.4394}$ & $0.9158$ & $\mathbf{6{,}588.4}$ \\
+\textit{GMM} & $3$ & Sí & $0.4006$ & $0.8706$ & $4{,}917.0$ \\
+\textit{Jerárquico (Ward)} & $3$ & No & $0.4154$ & $\mathbf{0.7522}$ & $5{,}024.4$ \\
+\midrule
+\textit{K-Means} & $4$ & Sí & $0.4141$ & $0.8603$ & $6{,}626.2$ \\
+\textit{GMM} & $4$ & Sí & $0.2866$ & $1.3444$ & $3{,}937.2$ \\
+\textit{Jerárquico (Ward)} & $4$ & No & $0.3393$ & $0.8979$ & $5{,}477.2$ \\
+\midrule
+\textit{K-Means} & $5$ & Sí & $0.3858$ & $0.8935$ & $6{,}848.9$ \\
+\textit{K-Means} & $6$ & Sí & $0.3718$ & $0.9602$ & $6{,}640.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.31\textheight,keepaspectratio]{clustering_metricas_k.png}
+\caption{Evaluación de inercia (codo), \textit{Silhouette Score} e índice de \textit{Davies-Bouldin} por algoritmo y número de \textit{clusters}}
+\label{fig:clustering_k}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/comparacion\_clustering\_tf1.csv}.}}
+\end{figure}
+
+Dentro del rango comercialmente accionable ($k \in \{3, 4\}$, descartando $k=2$ por ser una partición binaria demasiado gruesa para priorizar campañas), \textbf{\textit{K-Means} con $k=3$} obtuvo el mayor \textit{Silhouette Score} ($0.4394$ frente a $0.4006$ de GMM y $0.4154$ de Ward), un claro codo de inercia (cae de $11{,}192.2$ en $k=2$ a $7{,}477.0$ en $k=3$) y soporte nativo \texttt{.predict()} para asignar clientes nuevos en tiempo real en \textit{Streamlit}.
+
+\subsection{Proyección PCA 2D, perfiles de valor y Matriz de Acción $2 \times 2$}
+
+Para validar visualmente la estructura geométrica de los tres segmentos sin recurrir a múltiples gráficas aisladas, se ajustó un modelo \textit{PCA 2D} sobre las mismas variables transformadas, capturando el \textbf{$96.17\,\%$ de la varianza total} ($72.0\,\%$ en \texttt{PC1} y $24.2\,\%$ en \texttt{PC2}). La Tabla~\ref{tab:perfiles_clusters} y la Figura~\ref{fig:pca_perfiles} caracterizan los tres arquetipos identificados.
+
+\begin{table}[H]
+\centering
+\caption{Perfiles de los segmentos obtenidos con \textit{K-Means ($k=3$)} en \textit{Train + Val} ($n = 5{,}986$)}
+\label{tab:perfiles_clusters}
+\footnotesize
+\begin{tabular}{L{3.7cm} C{2.2cm} C{1.6cm} C{2.0cm} C{1.7cm} C{1.8cm} C{1.9cm}}
+\toprule
+\textbf{Cluster (Proxy de valor)} & \textbf{Clientes (\%)} & \textbf{Tenure medio} & \textbf{Cargo mes medio} & \textbf{Servicios medios} & \textbf{\% Mes a mes} & \textbf{Churn obs.} \\
+\midrule
+\texttt{C0}: Bajo Valor / Entrada & $1{,}539$ ($25.7\,\%$) & $28.8$ m & $\$23.06$ & $1.16$ & $41.7\,\%$ & $10.1\,\%$ \\
+\texttt{C1}: Valor Medio / Estándar & $1{,}888$ ($31.5\,\%$) & $9.1$ m & $\$70.11$ & $3.42$ & $92.2\,\%$ & $\mathbf{50.1\,\%}$ \\
+\texttt{C2}: Alto Valor / Consolidado & $2{,}559$ ($42.7\,\%$) & $51.6$ m & $\$86.53$ & $5.53$ & $36.0\,\%$ & $19.0\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.33\textheight,keepaspectratio]{clustering_pca_2d.png}
+\caption{Proyección PCA 2D ($96.17\,\%$ de varianza explicada): segmentos de valor (izquierda) y distribución real de \textit{Churn} (derecha)}
+\label{fig:pca_perfiles}
+{\footnotesize\textit{Fuente: elaboración propia mediante \texttt{src/clustering.py}.}}
+\end{figure}
+
+\textbf{Lectura de negocio:} la Figura~\ref{fig:pca_perfiles} y la Figura~\ref{fig:perfiles_bar} revelan dos focos estratégicos distintos. Por un lado, el segmento \texttt{C1: Valor Medio / Estándar} ($31.5\,\%$ de la base) presenta antigüedad media de apenas $9.1$ meses, $92.2\,\%$ de contratos mes a mes y una tasa observada de fuga de $\mathbf{50.1\,\%}$ (casi el doble del promedio global de $26.5\,\%$), constituyendo el principal foco de deserción temprana. Por otro lado, \texttt{C2: Alto Valor / Consolidado} ($42.7\,\%$ de la base) protege la mayor facturación recurrente ($\$86.53/\text{mes}$ y $5.53$ servicios promedio), por lo que cualquier alerta de fuga en este grupo demanda prioridad ejecutiva inmediata.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth,height=0.28\textheight,keepaspectratio]{clustering_perfiles_valor.png}
+\caption{Cargo mensual promedio (USD) y tasa observada de \textit{Churn} por segmento de valor}
+\label{fig:perfiles_bar}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/perfiles\_clusters\_tf1.csv}.}}
+\end{figure}
+
+Al cruzar la clasificación de riesgo del \textit{Stacking} con el segmento de valor de \textit{K-Means}, la solución asigna automáticamente una política comercial diferenciada (Matriz de Acción implementada en \texttt{models/metadata\_tf1.json}):
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Alto Riesgo + Alto Valor (\texttt{C2} -- Prioridad P1 Crítica):} retención VIP proactiva inmediata (llamada ejecutiva personalizada, revisión técnica prioritaria y oferta de fidelización anual).
+    \item \textbf{Alto Riesgo + Valor Medio (\texttt{C1} -- Prioridad P2 Alta):} campaña multicanal dirigida (bono de soporte técnico gratuito o descuento temporal condicionado a migración contractual).
+    \item \textbf{Alto Riesgo + Bajo Valor (\texttt{C0} -- Prioridad P3 Media):} retención digital automatizada de bajo costo (correo/SMS con beneficio leve o migración a débito automático).
+    \item \textbf{Bajo Riesgo (\texttt{C2} / \texttt{C1} / \texttt{C0}):} fidelización y \textit{cross-selling} sin descuentos innecesarios en \texttt{C2}; monitoreo preventivo en \texttt{C1}; mantenimiento estándar sin costo promocional en \texttt{C0}.
+\end{itemize}
+
+% =============================================================================
+% 5. CALIBRACIÓN, UMBRALES, EVALUACIÓN ÚNICA EN TEST Y SENSIBILIDAD
+% =============================================================================
+\section{CALIBRACIÓN, UMBRALES, EVALUACIÓN EN TEST Y SENSIBILIDAD}
+
+\subsection{Calibración probabilística \textit{Out-Of-Fold} (OOF)}
+
+En \texttt{src/thresholds.py} se generaron predicciones \textit{Out-Of-Fold} sobre los mismos 10 \textit{folds} de \textit{Train + Val} para auditar si el \textit{Stacking} requería recalibración post-hoc (\textit{Platt/Sigmoid} o regresión isotónica) antes de optimizar los puntos de corte.
+
+\begin{table}[H]
+\centering
+\caption{Comparativa de calibración probabilística OOF en \textit{Train + Val} ($n = 5{,}986$)}
+\label{tab:calibracion}
+\small
+\begin{tabular}{L{4.5cm} C{2.3cm} C{2.3cm} C{2.4cm} C{2.3cm}}
+\toprule
+\textbf{Método de calibración} & \textbf{PR-AUC OOF} & \textbf{ROC-AUC OOF} & \textbf{Brier Score ($\downarrow$)} & \textbf{Log-Loss ($\downarrow$)} \\
+\midrule
+\textbf{Sin calibración (\texttt{none})} & $\mathbf{0.6668}$ & $\mathbf{0.8506}$ & $\mathbf{0.13331}$ & $\mathbf{0.41311}$ \\
+\textit{Platt / Sigmoid} & $0.6656$ & $0.8503$ & $0.13346$ & $0.41332$ \\
+\textit{Isotónica} & $0.6505$ & $0.8452$ & $0.13357$ & $0.41993$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{calibracion_probabilidades.png}
+\caption{Diagrama de confiabilidad probabilística OOF para el \textit{Stacking Heterogéneo}}
+\label{fig:calibracion}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/calibracion\_oof\_tf1.csv}.}}
+\end{figure}
+
+La Tabla~\ref{tab:calibracion} y la Figura~\ref{fig:calibracion} muestran que el \textit{Stacking} sin post-calibración (\texttt{none}) ya entrega probabilidades bien alineadas con la diagonal de calibración perfecta y logra el menor \textit{Brier Score} ($0.13331$) y \textit{Log-Loss} ($0.41311$), porque su meta-estimador logístico se entrena sobre predicciones OOF de los modelos base sin distorsión de \texttt{class\_weight}. Por ello, se conservó el modelo sin transformación post-hoc adicional.
+
+\subsection{Paradoja bayesiana vs. umbral operativo en OOF ($\tau^* = 0.20$)}
+
+Bajo los supuestos económicos heredados del TP1 ($\text{FN} = -\$500$, $\text{FP} = -\$50$, $\text{TP} = +\$350$, $\text{TN} = \$0$), dejar escapar una fuga cuesta $10$ veces más que contactar por error a un cliente leal. Al barrer umbrales $\tau \in [0.05, 0.90]$ en OOF (Figura~\ref{fig:umbral_curva}), emerge una lección metodológica central: el óptimo bayesiano irrestricto cae en $\tau = 0.05$ (utilidad simulada OOF $= +\$386{,}050$), pero contactaría a $4{,}533$ de los $5{,}986$ clientes ($75.7\,\%$ de toda la cartera) con una precisión de apenas $34.48\,\%$. Ello contradiría el propósito mismo del proyecto: evitar campañas masivas e indiscriminadas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.31\textheight,keepaspectratio]{curva_umbral_utilidad.png}
+\caption{Utilidad económica simulada (izquierda) y compromiso \textit{Recall / Value-Weighted Recall / Precision} (derecha) en OOF}
+\label{fig:umbral_curva}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/curva\_umbrales\_oof\_tf1.csv}.}}
+\end{figure}
+
+Para garantizar selectividad operativa, se impusieron en OOF las restricciones $\text{Recall} \ge 0.75$ y $\text{Precision} \ge 0.50$, obteniendo el umbral operativo global $\mathbf{\tau^* = 0.20}$. Complementariamente, se optimizaron umbrales dinámicos diferenciados por \textit{cluster} ponderados por facturación relativa respecto a la media global ($\text{C0} = 0.30$ con factor $0.355\times$, $\text{C1} = 0.22$ con factor $1.078\times$, $\text{C2} = 0.21$ con factor $1.331\times$). La Tabla~\ref{tab:oof_umbrales} compara ambas políticas frente al corte rígido $0.50$ en OOF.
+
+\begin{table}[H]
+\centering
+\caption{Comparativa de políticas de umbral en OOF sobre \textit{Train + Val} ($n = 5{,}986$)}
+\label{tab:oof_umbrales}
+\footnotesize
+\begin{tabular}{L{4.8cm} C{1.7cm} C{1.7cm} C{1.9cm} C{1.5cm} C{2.3cm}}
+\toprule
+\textbf{Política en OOF} & \textbf{Precision} & \textbf{Recall} & \textbf{VW-Recall (\$)} & \textbf{F1} & \textbf{Utilidad Neta (\$)} \\
+\midrule
+Umbral fijo TP1 ($\tau = 0.50$) & $\mathbf{0.6651}$ & $0.5516$ & $0.5836$ & $0.6031$ & $-\$71{,}450$ \\
+\textbf{Umbral global operativo ($\tau^* = 0.20$)} & $0.5019$ & $\mathbf{0.8451}$ & $\mathbf{0.8603}$ & $0.6298$ & $\mathbf{+\$280{,}100}$ \\
+Umbrales dinámicos por \textit{cluster} & $0.5199$ & $0.8155$ & $0.8460$ & $\mathbf{0.6350}$ & $+\$246{,}950$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluación única en \textit{Test Holdout} ($n = 1{,}057$)}
+
+Una vez congelados los hiperparámetros, el modelo de \textit{Stacking}, el segmentador \textit{K-Means} y los umbrales ($\tau^* = 0.20$ y dinámicos), se reentrenó el \textit{pipeline} final sobre el bloque completo \textit{Train + Val} ($5{,}986$ filas) y se evaluó \textbf{una sola vez} sobre el conjunto \textit{Test} ($1{,}057$ filas, $281$ fugas reales). La Tabla~\ref{tab:test_final} y la Figura~\ref{fig:test_comp} presentan los resultados verificados.
+
+\begin{table}[H]
+\centering
+\caption{Evaluación final única en \textit{Test Holdout} ($n = 1{,}057$, $281$ fugas reales)}
+\label{tab:test_final}
+\scriptsize
+\begin{tabular}{L{4.4cm} C{1.15cm} C{1.15cm} C{1.15cm} C{1.35cm} C{1.2cm} C{1.1cm} C{1.7cm} C{1.45cm}}
+\toprule
+\textbf{Modelo / Política en Test} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Recall} & \textbf{VW-Recall} & \textbf{Precision} & \textbf{F1} & \textbf{TN/FP/FN/TP} & \textbf{Utilidad (\$)} \\
+\midrule
+\textit{Baseline Trivial (Dummy)} & $0.2658$ & $0.5000$ & $0.0000$ & $0.0000$ & $0.0000$ & $0.0000$ & $776/0/281/0$ & $-\$140{,}500$ \\
+\textit{Baseline Heurístico} & $0.3999$ & $0.6596$ & $0.4377$ & $0.3729$ & $0.5721$ & $0.4960$ & $684/92/158/123$ & $-\$40{,}550$ \\
+\textit{TP1: Random Forest} ($\tau=0.50$) & $0.6698$ & $0.8400$ & $0.7046$ & $0.7411$ & $0.5756$ & $\mathbf{0.6336}$ & $630/146/83/198$ & $+\$20{,}500$ \\
+\textit{TF1: Stacking} ($\tau=0.50$) & $\mathbf{0.6719}$ & $\mathbf{0.8443}$ & $0.5089$ & $0.5495$ & $\mathbf{0.6714}$ & $0.5789$ & $706/70/138/143$ & $-\$22{,}450$ \\
+\textbf{TF1: Stacking ($\tau^*=0.20$)} & $\mathbf{0.6719}$ & $\mathbf{0.8443}$ & $\mathbf{0.8114}$ & $\mathbf{0.8412}$ & $0.4935$ & $0.6137$ & $542/234/53/228$ & $\mathbf{+\$41{,}600}$ \\
+\textit{TF1: Stacking (Dinámicos)} & $\mathbf{0.6719}$ & $\mathbf{0.8443}$ & $0.7651$ & $0.8198$ & $0.5095$ & $0.6117$ & $569/207/66/215$ & $+\$31{,}900$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.31\textheight,keepaspectratio]{comparacion_tp1_vs_tf1_test.png}
+\caption{Comparación de métricas técnicas (izquierda) y utilidad económica neta simulada (derecha) en \textit{Test Holdout}}
+\label{fig:test_comp}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/evaluacion\_final\_test\_tf1.csv}.}}
+\end{figure}
+
+\textbf{Hallazgos clave en \textit{Test}:}
+\begin{enumerate}[leftmargin=1.4em]
+    \item El \textit{Stacking} con umbral por defecto $\tau=0.50$ confirma por qué la optimización de umbral era indispensable: a pesar de tener el mejor ordenamiento (\texttt{PR-AUC} $= 0.6719$, \texttt{ROC-AUC} $= 0.8443$, \texttt{Brier} $= 0.1363$), deja escapar $138$ fugas (\texttt{Recall} $= 50.89\,\%$) y produce una pérdida simulada de $-\$22{,}450$.
+    \item Al aplicar la política operativa seleccionada $\tau^* = 0.20$, el modelo detecta $228$ de las $281$ fugas reales ($\text{Recall} = 81.14\,\%$, superando ampliamente la meta del $75\,\%$), rescata el $84.12\,\%$ de la facturación mensual en riesgo (\textit{Value-Weighted Recall}) y duplica la utilidad económica simulada respecto al TP1 ($+\$41{,}600$ vs. $+\$20{,}500$).
+    \item La política de umbrales dinámicos por \textit{cluster} ($0.30 / 0.22 / 0.21$) ofrece una alternativa intermedia más conservadora en contactos ($422$ alertas frente a $462$ de $\tau^*=0.20$), manteniendo $\text{Precision} > 50\,\%$ ($50.95\,\%$), $\text{Recall} = 76.51\,\%$ y utilidad de $+\$31{,}900$ ($1.56\times$ TP1).
+\end{enumerate}
+
+\subsection{Análisis de sensibilidad económica}
+
+Dado que la matriz de costos es una simulación definida por el equipo y el supuesto base asume una retención del $100\,\%$ sobre los verdaderos positivos, se sometieron las políticas finales a dos escenarios adversos adicionales (Tabla~\ref{tab:sensibilidad} y Figura~\ref{fig:sensibilidad}).
+
+\begin{table}[H]
+\centering
+\caption{Sensibilidad económica en \textit{Test Holdout} ($n = 1{,}057$) bajo tres escenarios}
+\label{tab:sensibilidad}
+\small
+\begin{tabular}{L{5.2cm} C{3.0cm} C{3.4cm} C{3.0cm}}
+\toprule
+\textbf{Modelo / Política} & \textbf{Escenario Base} {\scriptsize ($\text{TP}=+\$350, \text{FP}=-\$50$)} & \textbf{Pesimista ($30\,\%$ efect.)} {\scriptsize ($\text{TP}=+\$105, \text{FP}=-\$50$)} & \textbf{Agresivo (doble FP)} {\scriptsize ($\text{TP}=+\$350, \text{FP}=-\$100$)} \\
+\midrule
+\textit{Baseline Trivial (Dummy)} & $-\$140{,}500$ & $-\$140{,}500$ & $-\$140{,}500$ \\
+\textit{Baseline Heurístico} & $-\$40{,}550$ & $-\$70{,}685$ & $-\$45{,}150$ \\
+\textit{TP1: Random Forest ($\tau=0.50$)} & $+\$20{,}500$ & $-\$28{,}010$ & $+\$13{,}200$ \\
+\textbf{TF1: Umbral Global ($\tau^*=0.20$)} & $\mathbf{+\$41{,}600}$ & $\mathbf{-\$14{,}260}$ & $\mathbf{+\$29{,}900}$ \\
+\textit{TF1: Umbrales Dinámicos} & $+\$31{,}900$ & $-\$20{,}775$ & $+\$21{,}550$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.30\textheight,keepaspectratio]{sensibilidad_economica.png}
+\caption{Comparación financiera en \textit{Test Holdout} bajo los tres escenarios de sensibilidad}
+\label{fig:sensibilidad}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/sensibilidad\_economica\_tf1.csv}.}}
+\end{figure}
+
+\textbf{Interpretación crítica:} en los escenarios \textit{Base} ($+\$41{,}600$) y \textit{Agresivo} con doble costo de intervención ($+\$29{,}900$), el \textit{Stacking} con $\tau^*=0.20$ mantiene utilidades netas claramente positivas y más del doble de margen que el TP1. En el escenario \textit{Pesimista}, donde la campaña solo logra retener al $30\,\%$ de los clientes contactados ($\text{TP} = +\$105$ frente a $\text{FN} = -\$500$), ninguna política logra saldo positivo absoluto; sin embargo, la solución TF1 reduce las pérdidas en $\$13{,}750$ frente al TP1 ($-\$14{,}260$ vs. $-\$28{,}010$) y en $\$126{,}240$ frente a no actuar ($-\$140{,}500$), demostrando dominancia relativa en todos los regímenes evaluados.
+
+% =============================================================================
+% 6. INTERPRETABILIDAD CON SHAP Y ANÁLISIS DE ERRORES
+% =============================================================================
+\section{INTERPRETABILIDAD CON SHAP Y ANÁLISIS DE ERRORES}
+
+\subsection{Explicabilidad global con \textit{SHAP PermutationExplainer}}
+
+Para explicar el comportamiento del \textit{Stacking Heterogéneo} ---que combina un modelo lineal y dos ensambles de árboles--- se empleó \texttt{shap.Explainer} (basado en permutaciones sobre el espacio de $52$ variables preprocesadas, implementado en \texttt{src/explainability.py}) usando un conjunto \textit{background} estratificado de $50$ filas de \textit{Train + Val} y una muestra estratificada de $200$ observaciones de \textit{Test}. La Tabla~\ref{tab:shap_top} y las Figuras~\ref{fig:shap_bar}--\ref{fig:shap_beeswarm} presentan los impulsores principales del modelo.
+
+\begin{table}[H]
+\centering
+\caption{Top 10 variables por atribución media absoluta \textit{SHAP} ($n = 200$ de \textit{Test})}
+\label{tab:shap_top}
+\small
+\begin{tabular}{C{0.8cm} L{6.5cm} C{2.6cm} C{2.9cm} L{2.8cm}}
+\toprule
+\textbf{\#} & \textbf{Variable (espacio preprocesado)} & \textbf{Media $|\text{SHAP}|$} & \textbf{Media con signo} & \textbf{Origen} \\
+\midrule
+1 & \texttt{tenure} & $0.0753$ & $+0.0037$ & Original \\
+2 & \texttt{ContractRiskTier} & $0.0656$ & $-0.0257$ & Ingeniería TF1 \\
+3 & \texttt{InternetService\_Fiber optic} & $0.0379$ & $-0.0002$ & Original (OHE) \\
+4 & \texttt{OnlineSecurity\_No} & $0.0306$ & $-0.0028$ & Original (OHE) \\
+5 & \texttt{PaymentMethod\_Electronic check} & $0.0219$ & $-0.0051$ & Original (OHE) \\
+6 & \texttt{PaperlessBilling\_Yes} & $0.0194$ & $-0.0056$ & Original (OHE) \\
+7 & \texttt{TechSupport\_No} & $0.0161$ & $-0.0009$ & Original (OHE) \\
+8 & \texttt{MultipleLines\_No} & $0.0150$ & $+0.0004$ & Original (OHE) \\
+9 & \texttt{HighRisk\_Fiber\_No\_Support} & $0.0149$ & $+0.0005$ & Ingeniería TF1 \\
+10 & \texttt{AvgMonthlyCharge} & $0.0145$ & $+0.0015$ & Ingeniería TF1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth,height=0.31\textheight,keepaspectratio]{shap_global_bar.png}
+\caption{Importancia global media $|\text{SHAP}|$ (Top 15 variables del \textit{Stacking Heterogéneo})}
+\label{fig:shap_bar}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/shap\_importancia\_global\_tf1.csv}.}}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.33\textheight,keepaspectratio]{shap_global_beeswarm.png}
+\caption{Gráfico \textit{SHAP Beeswarm}: dirección e intensidad del impacto de cada variable sobre la probabilidad predicha}
+\label{fig:shap_beeswarm}
+{\footnotesize\textit{Fuente: elaboración propia mediante \texttt{src/explainability.py}.}}
+\end{figure}
+
+\textbf{Coherencia con el dominio y precauciones de interpretación:} los resultados globales son plenamente coherentes con los hallazgos del EDA: baja antigüedad (\texttt{tenure} bajo en azul a la derecha en la Figura~\ref{fig:shap_beeswarm}), mayor riesgo contractual (\texttt{ContractRiskTier} alto en rojo), servicio de fibra óptica, ausencia de seguridad en línea (\texttt{OnlineSecurity\_No}), pago mediante cheque electrónico, ausencia de soporte técnico y la interacción de ingeniería \texttt{HighRisk\_Fiber\_No\_Support} empujan consistentemente al alza la probabilidad estimada de fuga. Tres de las diez variables más influyentes provienen directamente de \texttt{TelcoFeatureEngineer}.
+
+No obstante, deben considerarse dos precauciones técnicas obligatorias:
+\begin{enumerate}[leftmargin=1.4em]
+    \item \textbf{Atribución no es causalidad:} los valores \textit{SHAP} miden cuánto cambia la salida del modelo ante la presencia o ausencia de una variable en presencia de las demás dentro de datos observacionales transversales; no demuestran que modificar una variable (por ejemplo, regalar soporte técnico) reduzca automáticamente la fuga en esa magnitud sin un experimento controlado.
+    \item \textbf{Colinealidad entre variables:} al existir atributos correlacionados (\texttt{tenure} con \texttt{TotalCharges} y \texttt{TenureBucket\_0-6m}; \texttt{ContractRiskTier} con \texttt{Contract\_Month-to-month}; \texttt{MonthlyCharges} con \texttt{AvgMonthlyCharge}), el \textit{PermutationExplainer} reparte la atribución entre variables relacionadas, por lo que las importancias individuales deben leerse de manera conjunta por bloque temático.
+\end{enumerate}
+
+\subsection{Explicabilidad local mediante gráficos \textit{Waterfall}}
+
+Para demostrar cómo el modelo sustenta decisiones operativas cliente por cliente, la Figura~\ref{fig:shap_locales} expone tres casos reales concretos del conjunto \textit{Test} (respecto al valor esperado base $E[f(X)] = 0.285$):
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Verdadero Positivo crítico (\textit{Test idx=873}, $P=0.522$, $\$113.2/\text{mes}$):} aunque su antigüedad reduce el riesgo ($-0.07$), la fibra óptica ($+0.06$), el cargo promedio elevado ($+0.05$), el contrato riesgoso ($+0.04$), la ausencia de soporte en fibra ($+0.04$) y el cheque electrónico ($+0.03$) elevan la probabilidad por encima del umbral y permiten alertar al cliente oportunamente.
+    \item \textbf{Falso Negativo crítico (\textit{Test idx=194}, \texttt{5271-YNWVR}, $P=0.067$, $\$113.2/\text{mes}$):} pese a pagar un cargo mensual alto ($+0.03$) con fibra óptica ($+0.02$), su contrato de dos años (\texttt{ContractRiskTier} $= -1.573$ estandarizado, contribución $-0.14$) y antigüedad de $68$ meses ($-0.08$) hunden la probabilidad predicha hasta $0.067$, por debajo de $\tau^* = 0.20$.
+    \item \textbf{Falso Positivo crítico (\textit{Test idx=266}, \texttt{1628-BIZYP}, $P=0.814$, $\$85.0/\text{mes}$):} reúne simultáneamente baja antigüedad ($1$ mes, $+0.20$), contrato mensual ($+0.06$), fibra óptica ($+0.05$), sin seguridad ($+0.04$) y sin soporte en fibra ($+0.04$), por lo que el modelo asigna riesgo extremo pese a que el cliente no canceló en la muestra.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.32\textwidth]{shap_local_tp_critico.png}
+\hfill
+\includegraphics[width=0.32\textwidth]{shap_local_fn_critico.png}
+\hfill
+\includegraphics[width=0.32\textwidth]{shap_local_fp_critico.png}
+\caption{Explicaciones locales \textit{SHAP Waterfall} en \textit{Test}: TP crítico (izq.), FN crítico (centro) y FP crítico (der.)}
+\label{fig:shap_locales}
+{\footnotesize\textit{Fuente: elaboración propia mediante \texttt{src/explainability.py}.}}
+\end{figure}
+
+\subsection{Análisis exhaustivo de errores por cuadrantes, segmentos y casos}
+
+En \texttt{src/error\_analysis.py} se auditaron todas las predicciones de \textit{Test Holdout} ($n=1{,}057$) bajo la política operativa $\tau^* = 0.20$, registrándose $228$ Verdaderos Positivos (\texttt{TP}), $542$ Verdaderos Negativos (\texttt{TN}), $53$ Falsos Negativos (\texttt{FN}) y $234$ Falsos Positivos (\texttt{FP}). La Tabla~\ref{tab:error_cuadrantes} resume el perfil promedio observado en cada cuadrante y la Figura~\ref{fig:error_dist} ilustra la distribución de probabilidades y la ubicación espacial de los errores en el plano antigüedad vs. cargo mensual.
+
+\begin{table}[H]
+\centering
+\caption{Perfil observado por cuadrante de confusión en \textit{Test Holdout} ($\tau^* = 0.20$)}
+\label{tab:error_cuadrantes}
+\footnotesize
+\begin{tabular}{C{1.3cm} C{1.1cm} C{1.7cm} C{1.8cm} C{1.9cm} C{1.7cm} C{1.8cm} C{1.7cm} C{1.7cm}}
+\toprule
+\textbf{Cuadr.} & \textbf{Casos} & \textbf{Prob. media} & \textbf{Tenure medio} & \textbf{Cargo mes (\$)} & \textbf{\% Mes-a-mes} & \textbf{\% Fibra} & \textbf{\% Sin soporte} & \textbf{\% Cheque elec.} \\
+\midrule
+\texttt{FN} & $53$ & $0.1107$ & $31.02$ m & $\$59.97$ & $41.5\,\%$ & $30.2\,\%$ & $43.4\,\%$ & $28.3\,\%$ \\
+\texttt{FP} & $234$ & $0.4173$ & $21.94$ m & $\$72.70$ & $91.5\,\%$ & $63.2\,\%$ & $72.6\,\%$ & $50.4\,\%$ \\
+\texttt{TN} & $542$ & $0.0707$ & $45.24$ m & $\$54.99$ & $21.2\,\%$ & $20.3\,\%$ & $27.7\,\%$ & $12.7\,\%$ \\
+\texttt{TP} & $228$ & $0.5602$ & $14.01$ m & $\$73.88$ & $96.9\,\%$ & $73.2\,\%$ & $85.5\,\%$ & $64.5\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.31\textheight,keepaspectratio]{error_analysis_distribucion_proba.png}
+\caption{Distribución de probabilidades predichas (izquierda) y ubicación de errores \texttt{FN}/\texttt{FP} en antigüedad vs. cargo mensual (derecha)}
+\label{fig:error_dist}
+{\footnotesize\textit{Fuente: elaboración propia mediante \texttt{src/error\_analysis.py}.}}
+\end{figure}
+
+La desagregación por subgrupos de negocio (Tabla~\ref{tab:error_segmentos} y Figura~\ref{fig:error_seg}) revela un desempeño fuertemente heterogéneo entre segmentos:
+
+\begin{table}[H]
+\centering
+\caption{Desempeño del modelo TF1 ($\tau^*=0.20$) desagregado por subgrupos en \textit{Test Holdout}}
+\label{tab:error_segmentos}
+\scriptsize
+\begin{tabular}{L{2.3cm} L{3.1cm} C{0.8cm} C{1.3cm} C{1.8cm} C{1.3cm} C{1.4cm} C{1.3cm} C{1.5cm}}
+\toprule
+\textbf{Dimensión} & \textbf{Segmento} & \textbf{N} & \textbf{Churn real} & \textbf{TP/FP/FN/TN} & \textbf{Recall} & \textbf{VW-Recall} & \textbf{PR-AUC} & \textbf{\$ FN perdido} \\
+\midrule
+\multirow{3}{*}{\texttt{Contract}} & \textit{Month-to-month} & $572$ & $42.5\,\%$ & $221/214/22/115$ & $\mathbf{0.9095}$ & $0.9575$ & $0.7117$ & $\$715.85$ \\
+& \textit{One year} & $229$ & $14.4\,\%$ & $7/20/26/176$ & $0.2121$ & $0.2658$ & $0.2819$ & $\$1{,}999.85$ \\
+& \textit{Two year} & $256$ & $2.0\,\%$ & $0/0/5/251$ & $0.0000$ & $0.0000$ & $0.0960$ & $\$462.90$ \\
+\midrule
+\multirow{3}{*}{\texttt{InternetService}} & \textit{Fiber optic} & $441$ & $41.5\,\%$ & $167/148/16/110$ & $\mathbf{0.9126}$ & $0.9019$ & $0.7354$ & $\$1{,}564.85$ \\
+& \textit{DSL} & $377$ & $19.6\,\%$ & $52/67/22/236$ & $0.7027$ & $0.6324$ & $0.6049$ & $\$1{,}319.05$ \\
+& \textit{No} & $239$ & $10.0\,\%$ & $9/19/15/196$ & $0.3750$ & $0.3804$ & $0.3139$ & $\$294.70$ \\
+\midrule
+\multirow{3}{*}{\texttt{TenureBucket}} & \texttt{0-6m} & $229$ & $54.1\,\%$ & $113/76/11/29$ & $\mathbf{0.9113}$ & $0.9615$ & $0.8285$ & $\$288.05$ \\
+& \texttt{13-24m} & $157$ & $34.4\,\%$ & $46/48/8/55$ & $0.8519$ & $0.8890$ & $0.5821$ & $\$440.90$ \\
+& \texttt{49m+} & $348$ & $7.5\,\%$ & $12/38/14/284$ & $0.4615$ & $0.4757$ & $0.3436$ & $\$1{,}247.60$ \\
+\midrule
+\multirow{3}{*}{\texttt{Cluster\_Label}} & \textit{Valor Medio / Estándar} & $312$ & $48.7\,\%$ & $143/108/9/52$ & $\mathbf{0.9408}$ & $0.9541$ & $0.7835$ & $\$511.35$ \\
+& \textit{Alto Valor / Consolidado} & $453$ & $18.8\,\%$ & $58/92/27/276$ & $0.6824$ & $0.7036$ & $0.4409$ & $\$2{,}303.15$ \\
+& \textit{Bajo Valor / Entrada} & $292$ & $15.1\,\%$ & $27/34/17/214$ & $0.6136$ & $0.6744$ & $0.5640$ & $\$364.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.33\textheight,keepaspectratio]{error_analysis_segmentos.png}
+\caption{Comparativa de \textit{Recall}, \textit{Precision} y tasa real de \textit{Churn} por contrato, antigüedad, internet y \textit{cluster}}
+\label{fig:error_seg}
+{\footnotesize\textit{Fuente: elaboración propia a partir de \texttt{reports/error\_analysis\_segmentos\_tf1.csv}.}}
+\end{figure}
+
+La Tabla~\ref{tab:casos_error} presenta casos individuales representativos de los dos modos principales de fallo, separando de manera explícita la \textbf{evidencia observada} en los datos de las \textbf{hipótesis explicativas}.
+
+\begin{table}[H]
+\centering
+\caption{Casos concretos de error en \textit{Test Holdout}: evidencia observada vs. hipótesis}
+\label{tab:casos_error}
+\scriptsize
+\begin{tabular}{C{0.9cm} L{1.9cm} C{1.0cm} L{5.3cm} L{6.0cm}}
+\toprule
+\textbf{Tipo} & \textbf{\texttt{customerID}} & \textbf{$P(\text{Churn})$} & \textbf{Evidencia observada en \textit{Test}} & \textbf{Hipótesis explicativa (no observada)} \\
+\midrule
+\texttt{FN} & \texttt{5271-YNWVR} & $0.067$ & Contrato \textit{Two year}, $68$ meses, $\$113.15/\text{mes}$, Fibra, Soporte=Sí, Cheque elec. & Alta antigüedad y contrato largo suprimen la probabilidad; fuga probable por falla técnica puntual, ajuste tarifario o contraoferta externa. \\
+\texttt{FN} & \texttt{2659-VXMWZ} & $0.169$ & Contrato \textit{One year}, $67$ meses, $\$111.30/\text{mes}$, Fibra, Soporte=No, Cheque elec. & Aunque carece de soporte, el contrato anual y $67$ meses reducen la señal bajo $\tau^*=0.20$; posible vencimiento próximo de contrato o avería reciente. \\
+\texttt{FN} & \texttt{0748-RDGGM} & $0.127$ & Contrato \textit{One year}, $70$ meses, $\$109.50/\text{mes}$, Fibra, Soporte=Sí, Débito aut. & Perfil prácticamente idéntico a clientes fieles retenidos; sugiere evento externo o cambio de domicilio/competencia no capturado. \\
+\midrule
+\texttt{FP} & \texttt{1628-BIZYP} & $0.814$ & Contrato mensual, $1$ mes, $\$85.00/\text{mes}$, Fibra, Soporte=No, Cheque elec. & Reúne todos los factores estadísticos de fuga, pero permaneció retenido; hipótesis de satisfacción inicial puntual o barreras prácticas de cambio. \\
+\texttt{FP} & \texttt{3878-AVSOQ} & $0.808$ & Contrato mensual, $1$ mes, $\$71.25/\text{mes}$, Fibra, Soporte=No, Cheque elec. & Mismo perfil de alto riesgo temprano que el $50.1\,\%$ del \textit{Cluster C1}, pero sin deserción en el corte transversal observado. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Síntesis diagnóstica:} en los grupos estructuralmente vulnerables el modelo logra coberturas superiores al $90\,\%$ (\textit{Month-to-month}: $90.9\,\%$; \textit{0-6m}: $91.1\,\%$; \textit{Fiber optic}: $91.3\,\%$; \textit{C1 Valor Medio}: $94.1\,\%$). En contraste, el $58.5\,\%$ de los $53$ falsos negativos ($31$ casos: $26$ en \textit{One year} y $5$ en \textit{Two year}) corresponde a clientes con contratos de largo plazo y antigüedad media de $31.0$ meses, donde la tasa base de fuga es baja ($14.4\,\%$ y $2.0\,\%$) y los detonantes reales suelen ser eventos longitudinales ausentes en un corte transversal. Por otro lado, los $234$ falsos positivos presentan $91.5\,\%$ de contrato mes a mes y probabilidad media de $0.417$: estadísticamente son casi indistinguibles de los desertores con los atributos disponibles.
+
+% =============================================================================
+% 7. ARQUITECTURA DE LA SOLUCIÓN Y DESPLIEGUE FUNCIONAL
+% =============================================================================
+\section{ARQUITECTURA DE LA SOLUCIÓN Y DESPLIEGUE FUNCIONAL}
+
+\subsection{Diagrama de arquitectura de extremo a extremo}
+
+La Figura~\ref{fig:arquitectura} ilustra el flujo técnico completo de datos, entrenamiento sin \textit{leakage}, generación de artefactos serializados y consumo en la aplicación interactiva.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.55cm,
+    box/.style={rectangle, rounded corners=3pt, draw=navyDark, fill=softBg, thick, align=center, font=\scriptsize, minimum height=0.85cm, inner sep=4pt},
+    accent/.style={rectangle, rounded corners=3pt, draw=tealAccent, fill=tealAccent!10, thick, align=center, font=\scriptsize, minimum height=0.85cm, inner sep=4pt},
+    warn/.style={rectangle, rounded corners=3pt, draw=upcRed, fill=upcRed!8, thick, align=center, font=\scriptsize, minimum height=0.85cm, inner sep=4pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, color=navyDark},
+    darrow/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=tealAccent}
+]
+    % Fila superior: Datos y Entrenamiento
+    \node[box] (raw) {\textbf{Datos Brutos}\\ \texttt{7,043 x 21}};
+    \node[box, right=of raw] (split) {\textbf{Limpieza y Split}\\ \texttt{seed=42} (85/15)};
+    \node[accent, right=of split] (dev) {\textbf{Train + Val (85\%)}\\ \texttt{5,986 filas}};
+    \node[warn, below=0.55cm of split] (test) {\textbf{Test Holdout (15\%)}\\ \texttt{1,057} (Bloqueado)};
+
+    \node[accent, right=of dev] (fe) {\textbf{FE + Preprocesado}\\ \texttt{TelcoFeatureEngineer}\\ + \texttt{ColumnTransformer}};
+    \node[accent, right=of fe] (cv) {\textbf{CV + Optuna + MLflow}\\ \textit{Stacking (LR+LGBM+XGB)}\\ + \textit{K-Means (k=3) + PCA}};
+
+    % Fila inferior: Calibración, Evaluación y Despliegue
+    \node[accent, below=0.75cm of cv] (thr) {\textbf{Calibración y Umbral OOF}\\ $\tau^*=0.20$ / Dinámicos};
+    \node[box, left=0.8cm of thr] (art) {\textbf{Artefactos}\\ \texttt{.joblib}, \texttt{.json}, \texttt{.npz}};
+    \node[box, below=0.65cm of art] (eval) {\textbf{Evaluación Única Test}\\ Métricas, Sensibilidad,\\ \textit{SHAP} y \textit{Error Analysis}};
+
+    % Bloque Aplicación Streamlit
+    \node[box, left=0.95cm of eval] (user) {\textbf{Usuario / Asesor}\\ (Individual o CSV)};
+    \node[accent, above=0.55cm of user] (pyd) {\textbf{App Streamlit + Pydantic v2}\\ 3 Pestañas + \textit{SHAP Waterfall}\\ + Matriz de Acción $2\times 2$};
+
+    % Flechas
+    \draw[arrow] (raw) -- (split);
+    \draw[arrow] (split) -- (dev);
+    \draw[arrow] (split) -- (test);
+    \draw[arrow] (dev) -- (fe);
+    \draw[arrow] (fe) -- (cv);
+    \draw[arrow] (cv) -- (thr);
+    \draw[arrow] (thr) -- (art);
+    \draw[arrow] (art) -- (eval);
+    \draw[arrow] (test.south) |- (eval.west);
+    \draw[darrow] (art.west) -- (pyd.east);
+    \draw[arrow] (user) -- (pyd);
+\end{tikzpicture}
+\caption{Arquitectura integral de la solución TF1: flujo anti-\textit{leakage}, artefactos e inferencia en \textit{Streamlit}}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Aplicación interactiva en \textit{Streamlit} (\texttt{app/streamlit\_app.py})}
+
+Para demostrar que el modelo opera fuera del entorno de experimentación (Sección 5.2.6), se desarrolló una aplicación web funcional en \textit{Streamlit} que carga directamente los artefactos serializados (\texttt{pipeline\_tf1\_final.joblib}, \texttt{clustering\_tf1.joblib}, \texttt{metadata\_tf1.json}, \texttt{shap\_background\_tf1.npz} y \texttt{pipeline\_tp1\_seleccionado.joblib} para contraste histórico), protegiendo cada entrada mediante contratos estrictos \textit{Pydantic v2} en \texttt{src/schemas.py} (por ejemplo, impidiendo que un cliente con \texttt{tenure=0} tenga cargos acumulados positivos o que un cliente sin internet declare servicios adicionales activos).
+
+La interfaz ofrece en su barra lateral el selector en tiempo real de política de umbral (\textbf{Umbral Global $\tau^*=0.20$} vs. \textbf{Umbrales Dinámicos por Cluster}) junto con los KPIs verificados en \textit{Test}, y se organiza en tres módulos funcionales:
+\begin{enumerate}[leftmargin=1.4em]
+    \item \textbf{Diagnóstico Individual (\textit{SHAP} + Matriz $2 \times 2$):} incluye tres perfiles precargados (\textit{Alto Valor en Riesgo}, \textit{Consolidado Estable} y \textit{Caso Frontera}) además de edición libre de las $19$ variables. Calcula en vivo la probabilidad de fuga, el semáforo de riesgo, el segmento de valor \textit{K-Means}, la prioridad y acción recomendada de la Matriz $2 \times 2$, y renderiza el gráfico \textit{SHAP Waterfall} junto con la tabla de los $8$ factores más influyentes.
+    \item \textbf{Scoring por Lotes (\textit{Batch CSV}):} acepta cualquier archivo CSV con las $19$ columnas requeridas o permite cargar con un clic una muestra local offline de $50$ clientes de \textit{Test} (plan de contingencia sin conexión externa). Valida fila por fila con \texttt{validate\_batch\_dataframe}, calcula facturación mensual alertada y exposición esperada ($P \times \text{MonthlyCharges}$), grafica el mapa interactivo en \textit{Plotly} y exporta la lista priorizada para el \textit{call center} en CSV.
+    \item \textbf{Simulador Financiero Ejecutivo:} permite ajustar interactivamente los costos unitarios (\texttt{FN}, \texttt{FP}, beneficio bruto \texttt{TP}), el porcentaje de efectividad real de la campaña ($20\,\%$--$100\,\%$) y el umbral $\tau$ (o activar umbrales dinámicos), recalculando en vivo la utilidad neta, \texttt{Recall} y \textit{Value-Weighted Recall} sobre \textit{Test} frente al TP1 y ambos \textit{baselines}.
+\end{enumerate}
+
+% =============================================================================
+% 8. REPRODUCIBILIDAD, PRUEBAS AUTOMATIZADAS Y MATRIZ DE HERRAMIENTAS
+% =============================================================================
+\section{REPRODUCIBILIDAD, PRUEBAS Y DECISIONES DE HERRAMIENTAS}
+
+\subsection{Organización del repositorio, pruebas y reproducibilidad}
+
+El proyecto se encuentra estructurado de forma modular en el repositorio (\url{https://github.com/joako-baneado/customer-churn-prediction}), separando datos (\texttt{data/raw}, \texttt{data/processed}), código fuente (\texttt{src/}), modelos (\texttt{models/}), aplicación (\texttt{app/}), cuadernos (\texttt{notebooks/}), pruebas (\texttt{tests/}) y reportes reproducibles (\texttt{reports/}). Las versiones mínimas de dependencias se fijan en \texttt{requirements.txt}.
+
+Asimismo, se implementó la suite de pruebas automatizadas \texttt{tests/test\_pipeline.py} con 6 casos que validan: (1) determinismo del particionado estratificado; (2) ausencia de \texttt{NaN}/\texttt{inf} y cotas lógicas en \texttt{TelcoFeatureEngineer}; (3) validación estricta y reglas de coherencia de negocio en \textit{Pydantic v2}; (4) cálculo exacto de \textit{Value-Weighted Recall} y los tres escenarios económicos; (5) inferencia completa individual, \textit{SHAP} ($52$ dimensiones) y por lotes con los artefactos \texttt{.joblib}; y (6) prueba de humo (\textit{smoke test}) de la interfaz \textit{Streamlit} mediante \texttt{AppTest}.
+
+\subsection{Matriz de decisiones de herramientas}
+
+Conforme a la Sección 6 de la rúbrica, la Tabla~\ref{tab:matriz_herramientas} justifica técnicamente cada herramienta adoptada frente a sus alternativas consideradas.
+
+\begin{table}[H]
+\centering
+\caption{Matriz de decisiones de herramientas del proyecto (Sección 6 de la rúbrica)}
+\label{tab:matriz_herramientas}
+\footnotesize
+\begin{tabular}{L{2.5cm} L{3.8cm} L{3.2cm} L{5.7cm}}
+\toprule
+\textbf{Necesidad} & \textbf{Herramienta elegida} & \textbf{Alternativa considerada} & \textbf{Justificación técnica} \\
+\midrule
+EDA & \texttt{pandas}, \texttt{matplotlib}, \texttt{seaborn} & Herramientas de \textit{profiling} automático & Permiten diseñar visualizaciones orientadas a hipótesis concretas y acompañarlas con interpretación crítica. \\
+\midrule
+Preparación & \texttt{TelcoFeatureEngineer} + \texttt{ColumnTransformer} + \texttt{Pydantic v2} & Preprocesamiento manual con \texttt{get\_dummies} sin contratos & Garantiza ajuste exclusivo en entrenamiento/folds (cero \textit{leakage}) y valida tipos y coherencia de negocio antes de inferencia. \\
+\midrule
+Modelamiento & \texttt{StackingClassifier} (\textit{LR} + \textit{LightGBM} + \textit{XGBoost}) + \textit{RF} & Modelo lineal único o árbol individual & Combina la calibración lineal de \textit{LR} con fronteras no lineales de \textit{Gradient Boosting}, liderando \texttt{PR-AUC} ($0.6732$) y \texttt{ROC-AUC} ($0.8515$) en CV 10-fold. \\
+\midrule
+Experimentación & \texttt{StratifiedKFold}, \textit{Optuna} (TPE), \textit{MLflow} local y \textit{Wilcoxon} & \textit{GridSearch} sobre un único split sin registro & Búsqueda bayesiana eficiente, estimación $\mu \pm \sigma$, contraste estadístico pareado y trazabilidad exportada a CSV. \\
+\midrule
+Técnica adicional & \textit{K-Means} ($k=3$) + \textit{PowerTransformer} + \textit{PCA 2D} & \textit{GMM}, \textit{Ward} o cuantiles univariados & Mayor \textit{Silhouette} ($0.4394$) en el rango accionable $k \in \{3,4\}$, soporte \texttt{.predict()} en tiempo real y proyección \textit{PCA 2D} con $96.17\,\%$ de varianza. \\
+\midrule
+Interpretabilidad & \texttt{SHAP} (\textit{PermutationExplainer}) global y \textit{Waterfall} local & Importancia por impureza de Gini o solo coeficientes & Ofrece atribución aditiva consistente a nivel global y por cliente, de forma agnóstica al ensamble \textit{Stacking}. \\
+\midrule
+Despliegue y pruebas & \texttt{Streamlit}, \texttt{Plotly} y \texttt{pytest} (\texttt{AppTest}) & API REST aislada sin interfaz o ejecución en notebook & Entrega una demostración ejecutiva utilizable en 3 pestañas conectada a los artefactos reales y verificada automáticamente. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+% 9. CONCLUSIONES, LIMITACIONES Y TRABAJO FUTURO
+% =============================================================================
+\section{CONCLUSIONES, LIMITACIONES Y TRABAJO FUTURO}
+
+En cumplimiento estricto de la Sección 5.2.9 de la rúbrica, se responde explícitamente a las cinco preguntas obligatorias de cierre:
+
+\begin{enumerate}[leftmargin=1.4em]
+    \item \textbf{¿Qué puede concluirse a partir del proyecto?}
+    \begin{itemize}[leftmargin=1.2em]
+        \item La integración sistemática de ingeniería de variables determinística (\texttt{TelcoFeatureEngineer}), optimización bayesiana con \textit{Optuna}, ensamble por \textit{Stacking Heterogéneo} y ajuste operativo del umbral en OOF ($\tau^* = 0.20$) supera de manera consistente tanto al TP1 como a los dos \textit{baselines}: eleva el \texttt{Recall} en \textit{Test} de $70.46\,\%$ a $\mathbf{81.14\,\%}$, rescata el $\mathbf{84.12\,\%}$ de los ingresos mensuales en riesgo y duplica la utilidad económica neta simulada ($+\$41{,}600$ frente a $+\$20{,}500$), conservando el mejor balance en los tres escenarios de sensibilidad.
+        \item La combinación de \textit{SHAP} y segmentación \textit{K-Means} ($k=3$) permite traducir probabilidades en decisiones comerciales accionables y diferenciadas según el perfil de valor del cliente dentro de una aplicación funcional en \textit{Streamlit}.
+    \end{itemize}
+
+    \item \textbf{¿Qué NO puede concluirse?}
+    \begin{itemize}[leftmargin=1.2em]
+        \item No pueden inferirse \textbf{relaciones causales}: ni el EDA ni los valores \textit{SHAP} demuestran que ofrecer soporte técnico o cambiar el método de pago reduzca la deserción en un porcentaje determinado sin un experimento controlado.
+        \item No puede afirmarse que la utilidad simulada ($+\$41{,}600$) represente ganancia contable auditada ni que los segmentos \textit{K-Means} equivalgan a un CLV o RFM financiero real, pues no se dispone de márgenes, costos de servicio ni historial transaccional.
+        \item No puede afirmarse superioridad estadística del \textit{Stacking} frente a \textit{XGBoost} o \textit{LightGBM} individuales en términos de \texttt{PR-AUC} (prueba de Wilcoxon con $p = 0.6953$ y $p = 0.3223$).
+    \end{itemize}
+
+    \item \textbf{¿Cuáles son las principales limitaciones de los datos y del modelo?}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textbf{Limitaciones de los datos:} corte transversal estático ($7{,}043$ filas de muestra IBM Telco), sin series temporales de consumo, historial de incidencias o reclamos, encuestas de satisfacción (NPS) ni distinción entre fuga voluntaria e involuntaria (corte por morosidad).
+        \item \textbf{Limitaciones del modelo:} pérdida pronunciada de sensibilidad en contratos de uno y dos años (\texttt{Recall} de $21.2\,\%$ y $0.0\,\%$), que concentran el $58.5\,\%$ de los falsos negativos en \textit{Test}, así como una tasa de falsos positivos de $234$ casos en perfiles mes a mes indistinguibles con los atributos estáticos disponibles.
+    \end{itemize}
+
+    \item \textbf{¿Qué riesgos tendría utilizar la solución fuera del contexto analizado?}
+    \begin{itemize}[leftmargin=1.2em]
+        \item \textbf{Cambio de dominio (\textit{covariate shift}):} aplicar el \textit{pipeline} o el umbral $\tau^* = 0.20$ en otra operadora o país con distinta estructura tarifaria, moneda o tasa base de deserción invalidaría las probabilidades y el punto de corte sin una recalibración previa.
+        \item \textbf{Uso inapropiado en cobranzas:} al no distinguir morosidad de insatisfacción técnica, aplicar bonificaciones indiscriminadas podría incentivar clientes con problemas de pago en lugar de resolver averías.
+        \item \textbf{Deriva temporal (\textit{concept drift}):} ante cambios en planes comerciales o agresividad de la competencia, el rendimiento se degradaría progresivamente sin monitoreo periódico de calibración y \texttt{PR-AUC}.
+    \end{itemize}
+
+    \item \textbf{¿Qué trabajo futuro sería razonable realizar?}
+    \begin{itemize}[leftmargin=1.2em]
+        \item Incorporar variables longitudinales (variación de tráfico, tickets de soporte abiertos en los últimos $30$--$60$ días y atrasos de pago) y evaluar modelos de \textbf{análisis de supervivencia} para modelar el tiempo hasta la cancelación.
+        \item Ejecutar un piloto \textbf{A/B controlado (\textit{uplift modeling})} que permita medir la tasa real de retención atribuible a cada oferta y calibrar el modelo económico con márgenes contables reales.
+        \item Integrar monitoreo automatizado de deriva de datos (\textit{data/concept drift}) y reentrenamiento programado en producción.
+    \end{itemize}
+\end{enumerate}
+
+% =============================================================================
+% 10. DECLARACIÓN DE USO DE IA GENERATIVA
+% =============================================================================
+\section{DECLARACIÓN DE USO DE IA GENERATIVA}
+
+Conforme a la Sección 10 de la rúbrica oficial del proyecto, el grupo declara que utilizó herramientas de inteligencia artificial generativa como apoyo técnico en tareas de estructuración modular de código, depuración de pruebas automatizadas, diseño de visualizaciones y redacción técnica de documentación e informes a partir de las salidas generadas por el proyecto. Todos los experimentos, tablas de métricas, pruebas estadísticas y verificaciones fueron ejecutados y contrastados por los integrantes sobre los artefactos reales del repositorio; el grupo asume plena responsabilidad por el análisis, la interpretación crítica y las conclusiones presentadas, y se encuentra en capacidad de explicar, justificar y defender cada decisión técnica con evidencia reproducible.
+
+% =============================================================================
+% ANEXOS
+% =============================================================================
+\section*{ANEXOS}
+\addcontentsline{toc}{section}{ANEXOS}
+
+\subsection*{Anexo A. Repositorio y estructura principal}
+El código fuente completo, cuadernos ejecutables, artefactos serializados, resultados tabulares en CSV, figuras, aplicación \textit{Streamlit} y presentación ejecutiva se encuentran en el repositorio del proyecto:
+\begin{center}
+\url{https://github.com/joako-baneado/customer-churn-prediction}
+\end{center}
+
+\subsection*{Anexo B. Comandos de reproducción paso a paso}
+Desde la raíz del repositorio, tras instalar las dependencias fijadas en \texttt{requirements.txt}, todo el flujo del TF1 se reproduce de manera secuencial y determinística mediante los siguientes comandos:
+
+\begin{lstlisting}[language=bash]
+python -m pip install -r requirements.txt
+python -m src.clustering
+python -m src.train_tf1
+python -m src.thresholds
+python -m src.explainability
+python -m src.error_analysis
+pytest -v tests/test_pipeline.py
+streamlit run app/streamlit_app.py
+\end{lstlisting}
+
+Los cuadernos ejecutables correspondientes se alojan en \texttt{notebooks/01\_eda\_exploratorio.ipynb} hasta \texttt{notebooks/05\_interpretabilidad\_shap\_y\_errores\_tf1.ipynb}, y los registros de experimentos de \textit{MLflow} pueden inspeccionarse localmente mediante \texttt{mlflow ui --backend-store-uri sqlite:///mlflow.db} o directamente en \texttt{reports/mlflow\_experimentos\_tf1.csv}.
+
+% =============================================================================
+% REFERENCIAS
+% =============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{REFERENCIAS}
+
+\bibitem{akiba2019}
+Akiba, T., Sano, S., Yanase, T., Ohta, T., y Koyama, M. (2019). Optuna: A next-generation hyperparameter optimization framework. En \textit{Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining} (pp. 2623--2631).
+
+\bibitem{blastchar}
+BlastChar. (s. f.). \textit{Telco customer churn} [Conjunto de datos de IBM Sample Data Sets]. Kaggle. \url{https://www.kaggle.com/datasets/blastchar/telco-customer-churn}
+
+\bibitem{breiman2001}
+Breiman, L. (2001). Random forests. \textit{Machine Learning}, 45(1), 5--32.
+
+\bibitem{chen2016}
+Chen, T., y Guestrin, C. (2016). XGBoost: A scalable tree boosting system. En \textit{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining} (pp. 785--794).
+
+\bibitem{ke2017}
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. En \textit{Advances in Neural Information Processing Systems 30} (pp. 3146--3154).
+
+\bibitem{lundberg2017}
+Lundberg, S. M., y Lee, S.-I. (2017). A unified approach to interpreting model predictions. En \textit{Advances in Neural Information Processing Systems 30} (pp. 4765--4774).
+
+\bibitem{pedregosa2011}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., y Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{saito2015}
+Saito, T., y Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. \textit{PLoS ONE}, 10(3), e0118432.
+
+\bibitem{zaharia2018}
+Zaharia, M., Chen, A., Davidson, A., Ghodsi, A., Hong, S. A., Konwinski, A., Murching, S., Nykodym, T., Ogilvie, P., Parkhe, M., Xie, F., y Zumar, C. (2018). Accelerating the machine learning lifecycle with MLflow. \textit{IEEE Data Engineering Bulletin}, 41(4), 39--45.
+
+\end{thebibliography}
+
+\end{document}
