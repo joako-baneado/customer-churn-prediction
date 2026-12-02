@@ -238,17 +238,19 @@ customer-churn-prediction/
 ├── reports/
 │   ├── figures_tf1/                      # Gráficos de clustering, CV, umbrales, SHAP y errores
 │   ├── *_tp1.*                           # Evidencia histórica TP1
-│   ├── *_tf1.csv                         # Tablas reproducibles de CV, MLflow, Test, SHAP y errores
+│   ├── *_tf1.csv, oof_probas_tf1.npz     # Tablas reproducibles y predicciones OOF (CV, MLflow, Test, SHAP y errores)
+│   ├── Informe_TF1_Customer_Churn_Data_Mining_Tools.tex
 │   ├── Informe_TF1_Customer_Churn_Data_Mining_Tools.pdf
 │   ├── TF1_Customer_Churn_Data_Mining_Tools.pptx
 │   └── guion_sustentacion_tf1_12min.md
 ├── scripts/
-│   └── build_reports_tf1.py              # Generador reproducible de PDF y PPTX
+│   └── build_reports_tf1.py              # Compila el Informe LaTeX (con respaldo ReportLab) y genera PPTX
 ├── src/
 │   ├── config.py                         # Rutas, constantes CV y escenarios económicos
 │   ├── schemas.py                        # Contratos Pydantic v2 (individual y batch)
 │   ├── features.py                       # TelcoFeatureEngineer (8 variables sin leakage)
 │   ├── preprocessing.py                  # Pipelines TP1 y TF1 + split estratificado
+│   ├── train_models.py                   # Pipeline histórico TP1 (referencia comparativa)
 │   ├── clustering.py                     # Comparativa K-Means/GMM/Ward + PCA 2D
 │   ├── evaluation.py                     # Métricas, Value-Weighted Recall y sensibilidad
 │   ├── train_tf1.py                      # Ablation, Optuna, Stacking, CV10, Wilcoxon y MLflow
@@ -278,10 +280,11 @@ pytest -v tests/test_pipeline.py
 # 4. Lanzar aplicación interactiva Streamlit
 streamlit run app/streamlit_app.py
 
-# 5. (Opcional) Regenerar Informe PDF y Presentación PPTX desde los CSVs reales
+# 5. (Opcional) Recompilar Informe PDF (LaTeX) y regenerar Presentación PPTX desde los CSVs reales
 python scripts/build_reports_tf1.py
 
-# 6. (Opcional) Explorar corridas en MLflow UI
+# 6. (Opcional) Explorar corridas en MLflow UI (mlflow.db está en .gitignore; se crea al ejecutar src.train_tf1)
+#    El historial portable ya versionado se encuentra en reports/mlflow_experimentos_tf1.csv
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 

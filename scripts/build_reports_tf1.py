@@ -8,6 +8,8 @@ Ejecución:
 """
 
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -97,6 +99,11 @@ def _load_data() -> dict:
         "err_seg": pd.read_csv(REPORTS_DIR / "error_analysis_segmentos_tf1.csv"),
         "err_cases": pd.read_csv(REPORTS_DIR / "error_analysis_casos_tf1.csv"),
     }
+
+
+def _fmt_usd(val: float, show_plus: bool = False) -> str:
+    sign = "-" if val < 0 else ("+" if (show_plus and val > 0) else "")
+    return f"{sign}${abs(val):,.0f}"
 
 
 def _fit_image_dims(img_path: Path, max_w: float, max_h: float) -> tuple[float, float]:
@@ -403,7 +410,7 @@ def build_pdf(data: dict, out_path: Path):
             f"{r['Recall (Clase 1)']:.4f}",
             f"{r['Value-Weighted Recall']:.4f}",
             f"{r['Precision (Clase 1)']:.4f}",
-            f"${r['Valor Económico Neto ($)']:,.0f}",
+            _fmt_usd(r["Valor Económico Neto ($)"]),
         ])
     story.append(_rl_table(test_rows, col_widths=[6.4 * cm, 1.6 * cm, 1.7 * cm, 1.6 * cm, 2.1 * cm, 1.8 * cm, 2.2 * cm], font_size=7.6, highlight_row=5))
     story.append(Spacer(1, 0.25 * cm))
@@ -417,9 +424,9 @@ def build_pdf(data: dict, out_path: Path):
             row_vals = sens_pivot.loc[model_name]
             sens_rows.append([
                 PC(model_name),
-                f"${row_vals['base']:,.0f}",
-                f"${row_vals['pesimista_30pct']:,.0f}",
-                f"${row_vals['agresivo_fp100']:,.0f}",
+                _fmt_usd(row_vals["base"]),
+                _fmt_usd(row_vals["pesimista_30pct"]),
+                _fmt_usd(row_vals["agresivo_fp100"]),
             ])
     story.append(_rl_table(sens_rows, col_widths=[6.2 * cm, 3.6 * cm, 3.8 * cm, 3.8 * cm], font_size=7.8, highlight_row=4))
     story.append(PageBreak())
@@ -1109,7 +1116,7 @@ def build_pptx(data: dict, out_path: Path):
             f"{r['Recall (Clase 1)']:.1%}",
             f"{r['Value-Weighted Recall']:.1%}",
             f"{r['Precision (Clase 1)']:.1%}",
-            f"${r['Valor Económico Neto ($)']:,.0f}",
+            _fmt_usd(r["Valor Económico Neto ($)"]),
         ])
     _add_pptx_table(
         s7, Inches(0.48), Inches(1.12), Inches(8.20), Inches(2.80), t_tbl,
@@ -1151,7 +1158,12 @@ def build_pptx(data: dict, out_path: Path):
     ]:
         if m_key in sens_piv.index:
             rv = sens_piv.loc[m_key]
-            sens_tbl.append([m_lbl, f"${rv['base']:,.0f}", f"${rv['pesimista_30pct']:,.0f}", f"${rv['agresivo_fp100']:,.0f}"])
+            sens_tbl.append([
+                m_lbl,
+                _fmt_usd(rv["base"]),
+                _fmt_usd(rv["pesimista_30pct"]),
+                _fmt_usd(rv["agresivo_fp100"]),
+            ])
     _add_pptx_table(
         s7, Inches(7.56), Inches(4.52), Inches(5.13), Inches(1.86), sens_tbl,
         col_widths=[Inches(1.88), Inches(1.05), Inches(1.10), Inches(1.10)], font_size=9.5, highlight_row=3,
@@ -1459,22 +1471,47 @@ def build_pptx(data: dict, out_path: Path):
         _add_rect(s13, Inches(8.60), by + Inches(0.04), bw, Inches(0.26), pcol, rounded=True, radius=0.3)
         _add_body_text(
             s13, Inches(11.68), by + Inches(0.03), Inches(1.00), Inches(0.28),
-            f"{'+' if pval > 0 else ''}${pval:,.0f}",
+            _fmt_usd(pval, show_plus=True),
             font_size=9.8, color=pcol, bold=True, align=PP_ALIGN.RIGHT,
         )
 
     prs.save(str(out_path))
 
 
+def _compile_latex_pdf(tex_path: Path) -> bool:
+    pdflatex_bin = shutil.which("pdflatex")
+    if not pdflatex_bin or not tex_path.exists():
+        return False
+    for _ in range(3):
+        proc = subprocess.run(
+            [pdflatex_bin, "-interaction=nonstopmode", tex_path.name],
+            cwd=str(tex_path.parent),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if proc.returncode != 0:
+            return False
+    for ext in (".aux", ".log", ".lof", ".lot", ".out", ".toc"):
+        aux = tex_path.with_suffix(ext)
+        if aux.exists():
+            aux.unlink()
+    return True
+
+
 def main():
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     data = _load_data()
+    tex_path = REPORTS_DIR / "Informe_TF1_Customer_Churn_Data_Mining_Tools.tex"
     pdf_path = REPORTS_DIR / "Informe_TF1_Customer_Churn_Data_Mining_Tools.pdf"
     pptx_path = REPORTS_DIR / "TF1_Customer_Churn_Data_Mining_Tools.pptx"
 
-    build_pdf(data, pdf_path)
+    if _compile_latex_pdf(tex_path):
+        print(f"PDF compilado desde LaTeX ({pdf_path.stat().st_size:,} bytes): {pdf_path}")
+    else:
+        build_pdf(data, pdf_path)
+        print(f"PDF generado vía ReportLab ({pdf_path.stat().st_size:,} bytes): {pdf_path}")
+
     build_pptx(data, pptx_path)
-    print(f"PDF generado ({pdf_path.stat().st_size:,} bytes): {pdf_path}")
     print(f"PPTX generado ({pptx_path.stat().st_size:,} bytes): {pptx_path}")
 
 

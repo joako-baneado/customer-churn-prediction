@@ -397,11 +397,21 @@ def generate_threshold_figures(
     fig.savefig(FIGURES_TF1_DIR / "curva_umbral_utilidad.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
+    generate_test_and_sensitivity_figures(df_test_eval=df_test_eval, df_sens=df_sens)
+
+
+def generate_test_and_sensitivity_figures(
+    df_test_eval: pd.DataFrame,
+    df_sens: pd.DataFrame,
+):
+    FIGURES_TF1_DIR.mkdir(parents=True, exist_ok=True)
+    sns.set_theme(style="whitegrid")
+
     # 3. Comparación TP1 vs TF1 en Test
     focus = df_test_eval[
         ~df_test_eval["Modelo"].str.startswith("Baseline")
     ].copy()
-    fig, axes = plt.subplots(1, 2, figsize=(15, 5.2))
+    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.6))
 
     melted = focus.melt(
         id_vars="Modelo",
@@ -409,30 +419,57 @@ def generate_threshold_figures(
         var_name="Métrica",
         value_name="Valor",
     )
+    metric_labels = {
+        "PR-AUC": "PR-AUC",
+        "Recall (Clase 1)": "Recall\n(Clase 1)",
+        "Value-Weighted Recall": "Value-Weighted\nRecall",
+        "F1-Score": "F1-Score",
+    }
+    melted["Métrica"] = melted["Métrica"].map(metric_labels)
     sns.barplot(data=melted, x="Métrica", y="Valor", hue="Modelo", ax=axes[0], palette="Set2")
     axes[0].set_title("Comparativa Técnica en Test Holdout (TP1 vs TF1)")
-    axes[0].set_ylim(0, 1.0)
-    axes[0].legend(fontsize=8, loc="lower right")
+    axes[0].set_ylim(0, 1.05)
+    axes[0].set_xlabel("")
+    axes[0].legend(
+        fontsize=7.8,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.15),
+        ncol=1,
+        frameon=True,
+    )
 
     sns.barplot(data=focus, y="Modelo", x="Valor Económico Neto ($)", hue="Modelo", legend=False, ax=axes[1], palette="viridis")
+    axes[1].axvline(0, color="#555555", linewidth=0.9)
     axes[1].set_title("Utilidad Económica Neta Simulada en Test ($)")
     axes[1].set_ylabel("")
+    min_u = float(focus["Valor Económico Neto ($)"].min())
+    max_u = float(focus["Valor Económico Neto ($)"].max())
+    axes[1].set_xlim(min(min_u - 12000, -5000), max_u + 11000)
     for idx, val in enumerate(focus["Valor Económico Neto ($)"]):
-        axes[1].text(val + 400, idx, f"${val:,.0f}", va="center", fontweight="bold", fontsize=9)
+        lbl = f"{'-' if val < 0 else '+'}${abs(val):,.0f}"
+        x_pos = val + 900 if val >= 0 else val - 900
+        ha = "left" if val >= 0 else "right"
+        axes[1].text(x_pos, idx, lbl, va="center", ha=ha, fontweight="bold", fontsize=9)
 
     plt.tight_layout()
     fig.savefig(FIGURES_TF1_DIR / "comparacion_tp1_vs_tf1_test.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # 4. Sensibilidad Económica (3 escenarios)
-    fig, ax = plt.subplots(figsize=(12.5, 5.5))
+    fig, ax = plt.subplots(figsize=(12.5, 5.8))
     sns.barplot(data=df_sens, x="Escenario", y="Valor Económico Neto ($)", hue="Modelo", ax=ax, palette="tab10")
     ax.axhline(0, color="black", linewidth=1)
-    ax.set_title("Análisis de Sensibilidad Económica en Test (3 Escenarios)")
+    ax.set_title("Análisis de Sensibilidad Económica en Test (3 Escenarios)", pad=46)
     ax.set_xlabel("")
     ax.set_ylabel("Utilidad Económica Neta ($)")
-    ax.tick_params(axis="x", rotation=10)
-    ax.legend(fontsize=8.5, loc="upper right")
+    ax.tick_params(axis="x", rotation=8)
+    ax.legend(
+        fontsize=8.2,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        ncol=3,
+        frameon=True,
+    )
     plt.tight_layout()
     fig.savefig(FIGURES_TF1_DIR / "sensibilidad_economica.png", dpi=150, bbox_inches="tight")
     plt.close(fig)

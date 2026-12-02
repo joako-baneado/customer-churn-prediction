@@ -135,6 +135,16 @@ def generate_error_figures(
         ("InternetService", "Desempeño por Servicio de Internet"),
         ("Cluster_Label", "Desempeño por Segmento de Valor (Clustering)"),
     ]
+    order_map = {
+        "Contract": ["Month-to-month", "One year", "Two year"],
+        "TenureBucket": ["0-6m", "7-12m", "13-24m", "25-48m", "49m+"],
+        "InternetService": ["DSL", "Fiber optic", "No"],
+        "Cluster_Label": [
+            "Bajo Valor / Entrada",
+            "Valor Medio / Estándar",
+            "Alto Valor / Consolidado",
+        ],
+    }
     for ax, (dim, title) in zip(axes.ravel(), dims):
         sub = df_segments[df_segments["Dimension"] == dim].melt(
             id_vars="Segmento",
@@ -142,7 +152,19 @@ def generate_error_figures(
             var_name="Métrica",
             value_name="Valor",
         )
-        sns.barplot(data=sub, x="Segmento", y="Valor", hue="Métrica", ax=ax, palette="Set2")
+        cat_order = [
+            c for c in order_map.get(dim, [])
+            if c in sub["Segmento"].unique()
+        ]
+        sns.barplot(
+            data=sub,
+            x="Segmento",
+            y="Valor",
+            hue="Métrica",
+            order=cat_order or None,
+            ax=ax,
+            palette="Set2",
+        )
         ax.set_title(title, fontweight="bold")
         ax.set_ylim(0, 1.05)
         ax.set_xlabel("")
